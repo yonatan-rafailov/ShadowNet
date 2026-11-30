@@ -48,10 +48,13 @@ public class DatabaseHelper
                 code VARCHAR(10) NOT NULL,
                 purpose VARCHAR(30) NOT NULL,
                 payload TEXT,
+                attempts INT DEFAULT 0,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 expires_at TIMESTAMP NOT NULL,
                 is_used BOOLEAN DEFAULT FALSE
             );
+
+            ALTER TABLE verification_codes ADD COLUMN IF NOT EXISTS attempts INT DEFAULT 0;
         ";
 
         // הרצת השאילתה ב-PostgreSQL
@@ -231,7 +234,7 @@ public class DatabaseHelper
     }
 
     // =========================================================================
-    // 8. בדיקה האם קוד אימות תקין ונמצא בתוקף
+    // 8. בדיקה אטומית האם קוד אימות תקין ונמצא בתוקף עם הגנה מניחושים
     // =========================================================================
     public bool IsCodeValid(string email, string code, string purpose)
     {
@@ -240,29 +243,56 @@ public class DatabaseHelper
         // פתיחת החיבור
         conn.Open();
 
-        // שאילתה לבדיקת קוד פעיל שלא נוצל שטרם פג תוקפו
-        string sql = @"SELECT id FROM verification_codes 
-                       WHERE email = @email AND code = @code AND purpose = @purpose 
-                         AND is_used = FALSE AND expires_at > CURRENT_TIMESTAMP 
-                       ORDER BY id DESC LIMIT 1";
+        // בדיקה אטומית מול המסד האם הרשומה הפעילה האחרונה תואמת לקוד
+        string checkSql = @"SELECT 1 FROM verification_codes
+                            WHERE id = (
+                                SELECT id FROM verification_codes
+                                WHERE email = @email AND purpose = @purpose
+                                  AND is_used = FALSE AND expires_at > CURRENT_TIMESTAMP AND attempts < 5
+                                ORDER BY id DESC LIMIT 1
+                            ) AND code = @code";
 
-        // יצירת פקודת ההרצה
-        using var cmd = new NpgsqlCommand(sql, conn);
-        // העברת האימייל לבדיקה
-        cmd.Parameters.AddWithValue("@email", email);
-        // העברת הקוד לבדיקה
-        cmd.Parameters.AddWithValue("@code", code);
-        // העברת מטרת הקוד לבדיקה
-        cmd.Parameters.AddWithValue("@purpose", purpose);
+        // יצירת פקודת הבדיקה
+        using (var cmd = new NpgsqlCommand(checkSql, conn))
+        {
+            // העברת האימייל לבדיקה
+            cmd.Parameters.AddWithValue("@email", email);
+            // העברת מטרת הקוד לבדיקה
+            cmd.Parameters.AddWithValue("@purpose", purpose);
+            // העברת הקוד שהוקלד
+            cmd.Parameters.AddWithValue("@code", code);
+            // אם נמצאה התאמה מלאה מחזירים אמת
+            if (cmd.ExecuteScalar() != null)
+            {
+                // הקוד תקין ופעיל
+                return true;
+            }
+        }
 
-        // הרצת הקריאה מול מסד הנתונים
-        using var reader = cmd.ExecuteReader();
-        // אם הצליח לקרוא שורה סימן שהקוד תקין ופעיל
-        return reader.Read();
+        // אם הקוד שגוי מגדילים מונה ניסיונות בפקודה אחת אטומית ופוסלים בחמישי
+        string failSql = @"UPDATE verification_codes
+                           SET attempts = attempts + 1,
+                               is_used = CASE WHEN attempts + 1 >= 5 THEN TRUE ELSE FALSE END
+                           WHERE id = (
+                               SELECT id FROM verification_codes
+                               WHERE email = @email AND purpose = @purpose
+                                 AND is_used = FALSE AND expires_at > CURRENT_TIMESTAMP
+                               ORDER BY id DESC LIMIT 1
+                           )";
+        // יצירת פקודת העדכון
+        using var failCmd = new NpgsqlCommand(failSql, conn);
+        // העברת האימייל
+        failCmd.Parameters.AddWithValue("@email", email);
+        // העברת המטרה
+        failCmd.Parameters.AddWithValue("@purpose", purpose);
+        // הרצת העדכון במסד
+        failCmd.ExecuteNonQuery();
+        // החזרת שקר כי הקוד שגוי או פג
+        return false;
     }
 
     // =========================================================================
-    // 9. בדיקת קוד אימות וסימונו כמשומש מיידית
+    // 9. בדיקה ופסילה אטומית של קוד אימות בפקודה אחת למניעת שימוש מקביל כפול
     // =========================================================================
     public bool ConsumeCode(string email, string code, string purpose)
     {
@@ -271,49 +301,74 @@ public class DatabaseHelper
         // פתיחת החיבור
         conn.Open();
 
-        // שאילתה לאיתור הקוד התקף
-        string sql = @"SELECT id FROM verification_codes 
-                       WHERE email = @email AND code = @code AND purpose = @purpose 
-                         AND is_used = FALSE AND expires_at > CURRENT_TIMESTAMP 
-                       ORDER BY id DESC LIMIT 1";
+        // פקודה אטומית אחת שמוודאת שהקוד תקין ומסמנת אותו כמשומש בו זמנית
+        string consumeSql = @"UPDATE verification_codes
+                              SET is_used = TRUE
+                              WHERE id = (
+                                  SELECT id FROM verification_codes
+                                  WHERE email = @email AND purpose = @purpose
+                                    AND is_used = FALSE AND expires_at > CURRENT_TIMESTAMP AND attempts < 5
+                                  ORDER BY id DESC LIMIT 1
+                              ) AND code = @code AND is_used = FALSE";
 
-        // משתנה לשמירת מזהה הרשומה שנמצאה
-        int recordId = 0;
-        using (var cmd = new NpgsqlCommand(sql, conn))
+        // יצירת פקודת הפסילה האטומית
+        using (var cmd = new NpgsqlCommand(consumeSql, conn))
         {
             // העברת האימייל
             cmd.Parameters.AddWithValue("@email", email);
-            // העברת הקוד
-            cmd.Parameters.AddWithValue("@code", code);
             // העברת המטרה
             cmd.Parameters.AddWithValue("@purpose", purpose);
+            // העברת הקוד
+            cmd.Parameters.AddWithValue("@code", code);
 
-            // הרצת השאילתה
-            using var reader = cmd.ExecuteReader();
-            // אם נמצאה רשומה תואמת
-            if (reader.Read())
+            // רק הבקשה הראשונה שמעדכנת שורה אחת תצליח
+            if (cmd.ExecuteNonQuery() == 1)
             {
-                // שמירת מספר המזהה של הקוד
-                recordId = Convert.ToInt32(reader["id"]);
+                // החזרת הצלחה
+                return true;
             }
         }
 
-        // אם אכן נמצא קוד חוקי נסמן אותו מיידית כמשומש
-        if (recordId > 0)
-        {
-            // שאילתה לפסילת הקוד כדי למנוע שימוש חוזר
-            string updateSql = "UPDATE verification_codes SET is_used = TRUE WHERE id = @id";
-            using var upCmd = new NpgsqlCommand(updateSql, conn);
-            // העברת מספר הזיהוי של הקוד
-            upCmd.Parameters.AddWithValue("@id", recordId);
-            // ביצוע הפסילה במסד הנתונים
-            upCmd.ExecuteNonQuery();
-            // החזרת הצלחה
-            return true;
-        }
-
+        // אם הקוד שגוי מגדילים מונה ניסיונות בפקודה אחת אטומית ופוסלים בחמישי
+        string failSql = @"UPDATE verification_codes
+                           SET attempts = attempts + 1,
+                               is_used = CASE WHEN attempts + 1 >= 5 THEN TRUE ELSE FALSE END
+                           WHERE id = (
+                               SELECT id FROM verification_codes
+                               WHERE email = @email AND purpose = @purpose
+                                 AND is_used = FALSE AND expires_at > CURRENT_TIMESTAMP
+                               ORDER BY id DESC LIMIT 1
+                           )";
+        // יצירת פקודת העדכון
+        using var failCmd = new NpgsqlCommand(failSql, conn);
+        // העברת האימייל
+        failCmd.Parameters.AddWithValue("@email", email);
+        // העברת המטרה
+        failCmd.Parameters.AddWithValue("@purpose", purpose);
+        // ביצוע העדכון
+        failCmd.ExecuteNonQuery();
         // אם לא נמצא קוד תקין
         return false;
+    }
+
+    // =========================================================================
+    // 10. שליפת אימייל משתמש לפי מזהה לצורך ביטול סשנים במחיקה
+    // =========================================================================
+    public string? GetUserEmailById(int id)
+    {
+        // פתיחת חיבור למסד הנתונים
+        using var conn = GetConnection();
+        // פתיחת החיבור
+        conn.Open();
+
+        // שאילתה לשליפת האימייל של המשתמש לפי מזהה
+        string sql = "SELECT email FROM users WHERE id = @id";
+        // יצירת הפקודה
+        using var cmd = new NpgsqlCommand(sql, conn);
+        // העברת המזהה כפרמטר
+        cmd.Parameters.AddWithValue("@id", id);
+        // החזרת האימייל או ריק אם לא נמצא
+        return cmd.ExecuteScalar()?.ToString();
     }
 
     // =========================================================================
@@ -337,7 +392,7 @@ public class DatabaseHelper
     }
 
     // =========================================================================
-    // 11. שליפת כל המשתמשים לטבלת הניהול של האדמין
+    // 11. שליפת כל המשתמשים לטבלת הניהול של האדמין ללא חשיפת סיסמאות
     // =========================================================================
     public List<object> GetAllUsers()
     {
@@ -348,8 +403,8 @@ public class DatabaseHelper
         // פתיחת החיבור
         conn.Open();
 
-        // שאילתה לשליפת כל המשתמשים ממוינים לפי סדר ההרשמה שלהם
-        string sql = "SELECT id, email, password_hash, username, full_name, is_verified, last_login, created_at FROM users ORDER BY id ASC";
+        // שאילתה לשליפת המשתמשים בלי עמודת הסיסמה המוצפנת
+        string sql = "SELECT id, email, username, full_name, is_verified, last_login, created_at FROM users ORDER BY id ASC";
         // יצירת פקודת השליפה
         using var cmd = new NpgsqlCommand(sql, conn);
         // הרצת הקורא לקבלת כל השורות
@@ -362,16 +417,16 @@ public class DatabaseHelper
             var lastLoginVal = reader["last_login"] == DBNull.Value ? null : reader["last_login"].ToString();
             var createdAtVal = reader["created_at"] == DBNull.Value ? null : reader["created_at"].ToString();
 
-            // הוספת אובייקט משתמש מעוצב לתוך הרשימה
+            // הוספת אובייקט משתמש מעוצב לתוך הרשימה בלי לחשוף סיסמה
             list.Add(new
             {
                 // מספר מזהה
                 id = Convert.ToInt32(reader["id"]),
                 // כתובת אימייל
                 email = reader["email"]?.ToString() ?? "",
-                // סיסמה מוצפנת
-                password_hash = reader["password_hash"]?.ToString() ?? "",
-                passwordHash = reader["password_hash"]?.ToString() ?? "",
+                // חיווי מוסתר במקום לחשוף את הגיבוב האמיתי
+                password_hash = "Protected (PBKDF2)",
+                passwordHash = "Protected (PBKDF2)",
                 // שם משתמש
                 username = reader["username"]?.ToString() ?? "",
                 // שם מלא
@@ -390,6 +445,55 @@ public class DatabaseHelper
         }
 
         // החזרת רשימת כל המשתמשים
+        return list;
+    }
+
+    // =========================================================================
+    // 12. שליפת אנשי קשר לצאט למשתמשים מחוברים בלי לחשוף אימיילים וסיסמאות
+    // =========================================================================
+    public List<object> GetChatContacts(string currentEmail)
+    {
+        // יצירת רשימה ריקה לאנשי הקשר
+        var list = new List<object>();
+        // פתיחת חיבור למסד הנתונים
+        using var conn = GetConnection();
+        // פתיחת החיבור
+        conn.Open();
+
+        // שאילתה לשליפת שמות התצוגה בלבד בלי אימיילים פרטיים
+        string sql = "SELECT id, username, full_name, is_verified FROM users WHERE email <> @email ORDER BY id ASC";
+        // יצירת פקודת השאילתה
+        using var cmd = new NpgsqlCommand(sql, conn);
+        // העברת האימייל הנוכחי לסינון עצמי
+        cmd.Parameters.AddWithValue("@email", currentEmail);
+        // הרצת הקורא לקבלת הנתונים
+        using var reader = cmd.ExecuteReader();
+
+        // מעבר על כל אנשי הקשר
+        while (reader.Read())
+        {
+            // קריאת מזהה איש הקשר
+            int id = Convert.ToInt32(reader["id"]);
+            // קריאת כינוי המשתמש
+            string username = reader["username"]?.ToString() ?? "";
+            // קריאת השם המלא
+            string fullName = reader["full_name"]?.ToString() ?? "";
+            // קביעת שם תצוגה נקי
+            string displayName = string.IsNullOrWhiteSpace(username) ? fullName : username;
+
+            // הוספת איש הקשר לרשימה בלי מידע רגיש
+            list.Add(new
+            {
+                // מפתח מזהה פנימי
+                key = $"user_{id}",
+                // שם תצוגה
+                name = string.IsNullOrWhiteSpace(displayName) ? $"User {id}" : displayName,
+                // האם המשתמש מאומת
+                is_verified = reader["is_verified"] != DBNull.Value && Convert.ToBoolean(reader["is_verified"])
+            });
+        }
+
+        // החזרת רשימת אנשי הקשר
         return list;
     }
 }

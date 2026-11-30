@@ -12,7 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- ספריית אייקונים FontAwesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
     
     <!-- עיצוב ואייקון מגן של ShadowNet -->
     <link rel="icon" type="image/png" href="shadownet-shield-logo.png">
@@ -182,10 +182,15 @@
             btn.innerText = "Signing in..."; // שינוי טקסט
 
             try {
-                // שליחת בקשה לשרת
+                // שליחת בקשה לשרת כולל שמירת עוגיית האבטחה
                 const response = await fetch(`${API_BASE}/api/auth/login`, {
+                    // שיטת שליחה מאובטחת
                     method: 'POST',
+                    // קבלת עוגיית הסשן מהשרת
+                    credentials: 'include',
+                    // סוג התוכן הנשלח
                     headers: { 'Content-Type': 'application/json' },
+                    // שליחת האימייל והסיסמה
                     body: JSON.stringify({ email: email, password: password })
                 });
 
@@ -204,14 +209,20 @@
 
                     showMessage("✓ " + (data.message || "Logged in successfully to ShadowNet!"), false);
 
-                    // שמירת פרטי המשתמש בסשן
+                    // שמירת פרטי תצוגה בסיסיים בלבד בסשן בלי שום מידע רגיש
                     sessionStorage.setItem("currentUser", JSON.stringify({
+                        // אימייל המשתמש
                         email: data.email,
+                        // מזהה המשתמש
                         userId: data.userId,
+                        // שם המשתמש
                         username: data.username,
-                        fullName: data.fullName,
-                        sha256: data.sha256
+                        // שם מלא
+                        fullName: data.fullName
                     }));
+                    // שמירת האימייל והכינוי לתצוגה בדף הצאט
+                    sessionStorage.setItem("userEmail", data.email || "");
+                    sessionStorage.setItem("userNickname", data.username || data.fullName || "");
 
                     // בדיקה האם זה מנהל המערכת (28yonatan@gmail.com)
                     const isAdmin = (data.email || '').toLowerCase().trim() === '28yonatan@gmail.com';

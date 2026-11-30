@@ -49,16 +49,23 @@ public class EmailService
 
         try
         {
-            // פתיחת חיבור לקוח מול שרת הדואר של גוגל
+            // פתיחת חיבור לקוח מול שרת הדואר של גוגל עם הגבלת זמן המתנה
             using var client = new SmtpClient(host, port)
             {
                 // העברת שם המשתמש והסיסמה של חשבון השולח
                 Credentials = new NetworkCredential(username, password),
                 // הפעלת הצפנת רשת מאובטחת
-                EnableSsl = true
+                EnableSsl = true,
+                // הגבלת זמן שליחה לעשר שניות כדי לא לתקוע בקשות בשרת
+                Timeout = 10000
             };
 
-            // 4. בניית תוכן הודעת הדוא"ל המעוצבת בסגנון מיתוג ShadowNet
+            // קידוד הטקסט למניעת הזרקת קוד לתוך הודעת הדואר האלקטרוני
+            string safeAction = WebUtility.HtmlEncode(action);
+            // קידוד קוד האימות לביטחון מלא
+            string safeOtp = WebUtility.HtmlEncode(otpCode);
+
+            // בניית תוכן הודעת הדואר המעוצבת בסגנון המערכת
             string htmlContent = $@"
 <!DOCTYPE html>
 <html lang=""en"">
@@ -82,7 +89,7 @@ public class EmailService
                 Verification Passcode
               </h1>
               <p style=""margin:6px 0 0 0; font-size:13px; color:#94a3b8;"">
-                {action} Request
+                {safeAction} Request
               </p>
             </td>
           </tr>
@@ -100,7 +107,7 @@ public class EmailService
                   <td align=""center"">
                     <div style=""display:inline-block; background-color:#020617; border:2px solid #0284c7; border-radius:12px; padding:18px 36px; box-shadow:0 0 25px rgba(2,132,199,0.35);"">
                       <span style=""font-family:'Courier New', Consolas, monospace; font-size:36px; font-weight:900; letter-spacing:8px; color:#38bdf8; text-shadow:0 0 10px rgba(56,189,248,0.5);"">
-                        {otpCode}
+                        {safeOtp}
                       </span>
                     </div>
                   </td>
@@ -152,8 +159,8 @@ public class EmailService
 
             // שליחת הודעת הדואל בפועל דרך שרת האינטרנט
             client.Send(mail);
-            // הדפסת הודעת אישור לקונסול של השרת
-            Console.WriteLine($"[Email Service] Sent verification code to {toEmail}");
+            // הדפסת הודעת אישור כללית לקונסול בלי לחשוף כתובת אימייל
+            Console.WriteLine("[Email Service] Verification code dispatched.");
             // החזרת תשובת הצלחה
             return true;
         }

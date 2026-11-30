@@ -8,41 +8,57 @@ const API_BASE = (window.location.port === '5000') ? window.location.origin : 'h
 
 let allUsers = []; // מערך לשמירת רשימת המשתמשים שהתקבלה מהשרת
 
-/**
- * 1. בדיקת הרשאת מנהל בעת טעינת העמוד
- * חוסם כל מי שאינו מחובר או שאינו 28yonatan@gmail.com
- */
-function checkAdminAccessAndLoadProfile() {
-    const rawUser = sessionStorage.getItem("currentUser"); // קריאת המשתמש המחובר מהסשן
-    if (!rawUser) {
-        // אין משתמש מחובר בכלל - הפניה מיידית לדף ההתחברות
-        window.location.href = "../login.html";
-        return false;
-    }
+// פונקציית עזר לניקוי תווים מסוכנים למניעת התקפות XSS
+function escapeHtml(text) {
+    // יצירת אלמנט זמני לקידוד בטוח
+    const div = document.createElement('div');
+    // השמת הטקסט כטקסט פשוט ולא כקוד HTML
+    div.textContent = String(text ?? '');
+    // החזרת המחרוזת המקודדת והבטוחה
+    return div.innerHTML;
+}
 
+// בדיקת הרשאת מנהל מול השרת בעת טעינת העמוד
+async function checkAdminAccessAndLoadProfile() {
     try {
-        const user = JSON.parse(rawUser); // פענוח אובייקט המשתמש
-        const userEmail = (user.email || '').toLowerCase().trim(); // קריאת כתובת האימייל באותיות קטנות
+        // אימות זהות והרשאת מנהל מול השרת עם העוגייה המאובטחת
+        const res = await fetch(`${API_BASE}/api/auth/me`, { credentials: 'include' });
+        // אם המשתמש אינו מחובר מעבירים לדף הכניסה
+        if (!res.ok) {
+            window.location.href = "../login.html";
+            return false;
+        }
 
-        // הרשאה קפדנית: רק 28yonatan@gmail.com מורשה לצפות באדמין!
-        if (userEmail !== '28yonatan@gmail.com') {
-            alert('Access Denied! The admin panel is restricted to 28yonatan@gmail.com only.');
-            window.location.href = "../dashboard.html"; // משתמש רגיל מועבר לאזור האישי
+        // קריאת נתוני האימות מהשרת
+        const data = await res.json();
+        // בדיקה שהשרת מאשר שהמשתמש הוא המנהל המורשה
+        if (!data.authenticated || !data.isAdmin) {
+            // הודעת חסימה למשתמש שאינו מנהל
+            alert('Access Denied. The admin panel is restricted to the authorized admin only.');
+            // העברה לדף הצאט הרגיל
+            window.location.href = "../dashboard.html";
             return false;
         }
 
         // עדכון פרטי המנהל בסרגל הצד
         const nameEl = document.getElementById("adminFullName");
+        // אלמנט תצוגת האימייל
         const emailEl = document.getElementById("adminEmailDisplay");
+        // אלמנט תצוגת האות באוואטר
         const avatarEl = document.getElementById("adminAvatar");
 
-        const displayName = user.fullName || user.username || "yonatan rafailov";
-        if (nameEl) nameEl.innerText = displayName; // שם המנהל
-        if (emailEl) emailEl.innerText = user.email || "28yonatan@gmail.com"; // אימייל
-        if (avatarEl) avatarEl.innerText = displayName.charAt(0).toUpperCase(); // אות ראשונה לאוואטר
+        // קביעת שם תצוגה נקי
+        const displayName = data.fullName || data.username || "Admin";
+        // הצגת השם בצורה בטוחה
+        if (nameEl) nameEl.innerText = displayName;
+        // הצגת האימייל בצורה בטוחה
+        if (emailEl) emailEl.innerText = data.email || "";
+        // הצגת האות הראשונה
+        if (avatarEl) avatarEl.innerText = displayName.charAt(0).toUpperCase();
+        // החזרת אישור כניסה
         return true;
     } catch (e) {
-        console.error("Error reading session user:", e);
+        // העברה לדף התחברות במקרה של תקלת זיהוי
         window.location.href = "../login.html";
         return false;
     }
@@ -154,25 +170,35 @@ function renderUsers(users) {
             `<span class="verified-badge"><i class="fa-solid fa-circle-check"></i> Verified</span>` :
             `<span class="unverified-badge"><i class="fa-solid fa-clock"></i> Pending</span>`;
 
-        const row = document.createElement('tr'); // יצירת שורה
+        const row = document.createElement('tr');
+        // ניקוי כל שדות המשתמש לפני הצגה בטבלה למניעת הזרקת קוד
+        const safeId = escapeHtml(user.id);
+        const safeFirstLetter = escapeHtml(firstLetter);
+        const safeFullName = escapeHtml(displayFullName);
+        const safeUsername = escapeHtml(displayUsername);
+        const safeEmail = escapeHtml(user.email);
+        const safeHash = escapeHtml(user.password_hash || user.passwordHash || 'Protected');
+        const safeLastLogin = escapeHtml(formatDate(user.last_login || user.lastLogin));
+        const safeCreatedAt = escapeHtml(formatDate(user.created_at || user.createdAt));
+
         row.innerHTML = ` 
-            <td style="font-weight: 700; color: var(--text-secondary);">${user.id}</td>
+            <td style="font-weight: 700; color: var(--text-secondary);">${safeId}</td>
             <td> 
                 <div class="user-cell">
-                    <div class="avatar-circle">${firstLetter}</div>
+                    <div class="avatar-circle">${safeFirstLetter}</div>
                     <div class="user-info-text">
-                        <span class="user-full-name">${displayFullName}</span>
-                        <span class="user-username">@${displayUsername}</span>
+                        <span class="user-full-name">${safeFullName}</span>
+                        <span class="user-username">@${safeUsername}</span>
                     </div>
                 </div>
             </td> 
-            <td style="font-weight: 600; color: var(--text-primary);">${user.email}</td>
+            <td style="font-weight: 600; color: var(--text-primary);">${safeEmail}</td>
             <td>${verificationBadge}</td>
             <td>${statusBadge}</td>
-            <td><code class="hash-code" title="${user.password_hash || user.passwordHash}">${user.password_hash || user.passwordHash}</code></td>
-            <td style="color: var(--text-secondary); font-size: 0.85rem;" title="התחברות אחרונה: ${formatDate(user.last_login || user.lastLogin)}">${formatDate(user.created_at || user.createdAt)}</td>
+            <td><code class="hash-code" title="${safeHash}">${safeHash}</code></td>
+            <td style="color: var(--text-secondary); font-size: 0.85rem;" title="${safeLastLogin}">${safeCreatedAt}</td>
             <td style="text-align: center;"> 
-                <button class="btn-delete" onclick="deleteUser(${user.id})" title="מחק משתמש ממסד הנתונים">
+                <button class="btn-delete" onclick="deleteUser(${Number(user.id)})" title="מחק משתמש ממסד הנתונים">
                     <i class="fa-solid fa-trash-can"></i>
                 </button> 
             </td> 
@@ -196,9 +222,15 @@ async function fetchUsers() {
     }
 
     try {
-        const response = await fetch(`${API_BASE}/api/users`); // קריאה לשרת
+        // שליחת בקשה מאומתת עם עוגיית המנהל
+        const response = await fetch(`${API_BASE}/api/users`, { credentials: 'include' });
+        if (response.status === 401 || response.status === 403) {
+            // הפניה לכניסה אם ההרשאה פגה
+            window.location.href = "../login.html";
+            return;
+        }
         if (!response.ok) {
-            throw new Error(`שגיאת שרת: ${response.status}`);
+            throw new Error(`שגיאת שרת ${response.status}`);
         }
         const data = await response.json(); // פענוח רשימת המשתמשים
         allUsers = Array.isArray(data) ? data : (data.value || []); // שמירה במערך הגלובלי
@@ -206,7 +238,8 @@ async function fetchUsers() {
     } catch (err) {
         console.error("Error fetching users:", err);
         if (tableBody) {
-            tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #ef4444; padding: 2.5rem;"><i class="fa-solid fa-triangle-exclamation"></i> שגיאה בטעינת נתונים: ${err.message}. וודא שהשרת פעיל ב-localhost:5000.</td></tr>`;
+            // הצגת הודעת שגיאה בטוחה לאחר סינון תווים
+            tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #ef4444; padding: 2.5rem;"><i class="fa-solid fa-triangle-exclamation"></i> שגיאה בטעינת נתונים ${escapeHtml(err.message)}</td></tr>`;
         }
     } finally {
         if (refreshIco) refreshIco.classList.remove('fa-spin'); // עצירת סיבוב האייקון
@@ -247,8 +280,10 @@ async function deleteUser(userId) {
     }
 
     try {
+        // שליחת בקשת מחיקה מאומתת עם עוגיית המנהל
         const response = await fetch(`${API_BASE}/api/users/${userId}`, {
-            method: 'DELETE' // בקשת מחיקה
+            method: 'DELETE',
+            credentials: 'include'
         });
         const data = await response.json();
         if (response.ok && data.success) {
@@ -472,15 +507,16 @@ function renderAuditLogs() {
         const tr = document.createElement("tr");
         const colorClass = log.color || "blue";
 
+        // ניקוי שדות היומן למניעת הזרקת קוד
         tr.innerHTML = `
-            <td style="font-size: 0.82rem; color: var(--text-secondary); font-family: var(--font-latin), monospace;">${log.time}</td>
-            <td><span class="audit-event-tag ${colorClass}">${log.type}</span></td>
-            <td style="font-weight: 600; color: var(--text-primary); font-size: 0.88rem;" dir="ltr">${log.target}</td>
-            <td style="font-size: 0.85rem; font-family: monospace; color: var(--brand-blue); font-weight: 700;" dir="ltr">${log.channel}</td>
-            <td style="font-size: 0.85rem; color: var(--text-secondary);">${log.details}</td>
+            <td style="font-size: 0.82rem; color: var(--text-secondary); font-family: var(--font-latin), monospace;">${escapeHtml(log.time)}</td>
+            <td><span class="audit-event-tag ${escapeHtml(colorClass)}">${escapeHtml(log.type)}</span></td>
+            <td style="font-weight: 600; color: var(--text-primary); font-size: 0.88rem;" dir="ltr">${escapeHtml(log.target)}</td>
+            <td style="font-size: 0.85rem; font-family: monospace; color: var(--brand-blue); font-weight: 700;" dir="ltr">${escapeHtml(log.channel)}</td>
+            <td style="font-size: 0.85rem; color: var(--text-secondary);">${escapeHtml(log.details)}</td>
             <td style="text-align: center;">
                 <span class="sec-badge ok" style="padding: 0.2rem 0.55rem; font-size: 0.72rem;">
-                    <span class="status-dot-circle green"></span> ${log.status}
+                    <span class="status-dot-circle green"></span> ${escapeHtml(log.status)}
                 </span>
             </td>
         `;
@@ -603,23 +639,29 @@ function initSecurityPanel() {
     renderAuditLogs();
 }
 
-/**
- * 10. התנתקות מסודרת מפאנל הניהול
- */
-function handleLogout() {
-    sessionStorage.removeItem("currentUser"); // מחיקת הסשן
-    window.location.href = "../login.html"; // חזרה לדף ההתחברות
+// התנתקות מסודרת מפאנל הניהול ומחיקת העוגייה בשרת
+async function handleLogout() {
+    try {
+        // שליחת בקשת התנתקות לשרת למחיקת העוגייה המאובטחת
+        await fetch(`${API_BASE}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+    } catch (e) {
+        // המשך התנתקות מקומית גם אם השרת לא זמין
+    }
+    // ניקוי זיכרון הסשן בדפדפן
+    sessionStorage.clear();
+    // חזרה לדף ההתחברות
+    window.location.href = "../login.html";
 }
 
-/**
- * 11. הפעלה בעת טעינת הדף
- */
-document.addEventListener('DOMContentLoaded', () => {
-    const isAllowed = checkAdminAccessAndLoadProfile(); // בדיקת הרשאה
+// הפעלה מאומתת בעת טעינת הדף
+document.addEventListener('DOMContentLoaded', async () => {
+    // המתנה לבדיקת הרשאה מלאה מול השרת
+    const isAllowed = await checkAdminAccessAndLoadProfile();
+    // טעינת הנתונים רק אם השרת אישר שהמשתמש מנהל
     if (isAllowed) {
-        setupSearch(); // הפעלת תיבת החיפוש
-        fetchUsers(); // שליפת הנתונים
-        checkSystemStatus(); // בדיקת סטטוס תשתיות תקשורת ומסד נתונים
-        initSecurityPanel(); // הכנת רכיב ההצפנה ויומן האבטחה ברקע
+        setupSearch();
+        fetchUsers();
+        checkSystemStatus();
+        initSecurityPanel();
     }
 });

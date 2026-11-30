@@ -74,9 +74,9 @@ function validatePasswordRules(password) {
         return { ok: false, msg: 'Password is required' };
     }
 
-    // בדיקת אורך מינימלי של 6 תווים
-    if (password.length < 6) {
-        return { ok: false, msg: 'Password must be at least 6 characters' };
+    // בדיקת אורך מינימלי של 8 תווים לחיזוק האבטחה
+    if (password.length < 8) {
+        return { ok: false, msg: 'Password must be at least 8 characters' };
     }
 
     const hasLetter = /[a-zA-Z]/.test(password); // בדיקה לקיום אות

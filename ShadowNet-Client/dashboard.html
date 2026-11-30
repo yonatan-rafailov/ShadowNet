@@ -22,7 +22,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- ספריית אייקונים של פונטאוסום -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <!-- סמל האתר המופיע בלשונית -->
     <link rel="icon" type="image/png" href="shadownet-shield-logo.png">
@@ -237,11 +237,11 @@
             <div class="settings-card">
                 <!-- כותרת כרטיסיית האבטחה -->
                 <div class="card-headline">Security and Encryption</div>
-                <!-- פריט הגדרה של סוג ההצפנה -->
+                <!-- פריט הגדרה של אבטחת החיבור -->
                 <div class="setting-item-row">
                     <div class="setting-info">
-                        <span class="setting-label">End-to-End Encryption</span>
-                        <span class="setting-desc">Messages are secured using AES-256 standard</span>
+                        <span class="setting-label">Session Protection</span>
+                        <span class="setting-desc">HttpOnly session cookie and server validation active</span>
                     </div>
                     <span class="setting-badge-green">Active</span>
                 </div>
@@ -269,33 +269,58 @@
 <!-- סקריפט JavaScript מלא שמפעיל את כל המערכת בזמן אמת מול השרת -->
 <script>
 
-    // שליפת האימייל של המשתמש המחובר מהאחסון הזמני
-    const currentEmail = sessionStorage.getItem('userEmail') || 'user@shadownet.local';
-    // שליפת הכינוי של המשתמש מהאחסון הזמני
-    const currentNickname = sessionStorage.getItem('userNickname') || currentEmail.split('@')[0];
+    // משתנים לשמירת פרטי המשתמש שאומתו מול השרת
+    let currentEmail = sessionStorage.getItem('userEmail') || '';
+    let currentNickname = sessionStorage.getItem('userNickname') || '';
 
-    // הצגת השם של המשתמש בכותרת העליונה
-    document.getElementById('user-display-name').textContent = currentNickname;
-    // הצגת השם בתוך חלון ההגדרות
-    document.getElementById('settings-username-display').textContent = currentNickname;
-    // הצגת האימייל בתוך חלון ההגדרות
-    document.getElementById('settings-usermail-display').textContent = currentEmail;
+    // פונקציה שמעדכנת את פרטי המשתמש בממשק
+    function applyUserProfile(email, nickname, isAdmin) {
+        // שמירת הערכים המעודכנים
+        currentEmail = email || '';
+        currentNickname = nickname || currentEmail.split('@')[0] || 'User';
+        // הצגת השם בכותרת העליונה
+        document.getElementById('user-display-name').textContent = currentNickname;
+        // הצגת השם בתוך חלון ההגדרות
+        document.getElementById('settings-username-display').textContent = currentNickname;
+        // הצגת האימייל בתוך חלון ההגדרות
+        document.getElementById('settings-usermail-display').textContent = currentEmail;
+        // חישוב האות הראשונה עבור האווטאר
+        const firstLetter = currentNickname.trim().charAt(0).toUpperCase() || 'U';
+        // הצגת האות בסרגל העליון
+        document.getElementById('user-avatar-circle').textContent = firstLetter;
+        // הצגת האות בחלון ההגדרות
+        document.getElementById('settings-avatar-letter').textContent = firstLetter;
+        // הצגת כפתור ניהול רק אם השרת אישר שהמשתמש מנהל
+        const adminButton = document.getElementById('btn-admin');
+        if (adminButton) {
+            adminButton.style.display = isAdmin ? 'inline-flex' : 'none';
+        }
+    }
 
-    // חישוב האות הראשונה של השם עבור עיגול האווטאר
-    const firstLetter = currentNickname.trim().charAt(0).toUpperCase() || 'U';
-    // הצגת האות הראשונה בעיגול הסרגל
-    document.getElementById('user-avatar-circle').textContent = firstLetter;
-    // הצגת האות הראשונה בעיגול שבחלון ההגדרות
-    document.getElementById('settings-avatar-letter').textContent = firstLetter;
-
-    // בדיקה האם המשתמש המחובר הוא המנהל המורשה
-    const isMainAdmin = (currentEmail.trim().toLowerCase() === '28yonatan@gmail.com');
-    // שליפת כפתור הניהול מהדף
-    const adminButton = document.getElementById('btn-admin');
-    // אם המשתמש הוא מנהל מציגים את הכפתור
-    if (adminButton && isMainAdmin) {
-        // הפיכת הכפתור לגלוי
-        adminButton.style.display = 'inline-flex';
+    // אימות סשן מול השרת בטעינת הדף
+    async function verifyActiveSession() {
+        try {
+            // פנייה לשרת לבדיקת העוגייה המאובטחת
+            const res = await fetch('/api/auth/me', { credentials: 'include' });
+            // אם המשתמש לא מחובר עוברים לדף הכניסה
+            if (!res.ok) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            // קריאת פרטי המשתמש מהשרת
+            const data = await res.json();
+            if (!data.authenticated) {
+                window.location.href = 'login.html';
+                return false;
+            }
+            // עדכון ממשק המשתמש בפרטים המאומתים מהשרת
+            applyUserProfile(data.email, data.username || data.fullName, data.isAdmin);
+            return true;
+        } catch (e) {
+            // במקרה של תקלה חוזרים לדף ההתחברות
+            window.location.href = 'login.html';
+            return false;
+        }
     }
 
     // --------------- בדיקת תקינות השרת בזמן אמת ---------------
@@ -344,24 +369,21 @@
         loader.style.display = 'flex';
 
         try {
-            // קריאה לשרת לשליפת המשתמשים הרשומים
-            const res = await fetch('/api/users');
+            // קריאה לנקודה המאובטחת ששולפת רק שמות תצוגה של אנשי קשר
+            const res = await fetch('/api/contacts', { credentials: 'include' });
             if (res.ok) {
-                const dbUsers = await res.json();
-                // סינון המשתמש המחובר כדי שלא ישוחח עם עצמו
-                const otherUsers = dbUsers.filter(u => (u.email || '').toLowerCase() !== currentEmail.toLowerCase());
-
-                if (otherUsers.length > 0) {
-                    contactsList = otherUsers.map((u, idx) => {
-                        const name = u.username || u.email.split('@')[0];
+                const dbContacts = await res.json();
+                if (dbContacts.length > 0) {
+                    contactsList = dbContacts.map((u, idx) => {
+                        const name = u.name || 'User';
                         return {
-                            key: u.email,
+                            key: u.key,
                             name: name,
-                            email: u.email,
+                            email: '',
                             avatar: name.substring(0, 2).toUpperCase(),
                             color: avatarColorClasses[idx % avatarColorClasses.length],
                             status: u.is_verified ? 'online' : 'offline',
-                            preview: 'Encrypted channel established'
+                            preview: 'Secure session active'
                         };
                     });
                 } else {
@@ -487,7 +509,7 @@
                         <span class="chat-time">10:25</span>
                     </div>
                     <div class="chat-subtitle-row">
-                        <span class="chat-preview" id="preview-${c.key}">${escapeHtml(c.preview)}</span>
+                        <span class="chat-preview" id="preview-${escapeHtml(c.key)}">${escapeHtml(c.preview)}</span>
                     </div>
                 </div>
             `;
@@ -672,7 +694,7 @@
     document.getElementById('search-input').addEventListener('input', function () {
         const query = this.value.toLowerCase().trim();
         const filtered = contactsList.filter(c => {
-            return c.name.toLowerCase().includes(query) || c.email.toLowerCase().includes(query);
+            return (c.name || '').toLowerCase().includes(query) || (c.email || '').toLowerCase().includes(query);
         });
         renderContactsFeed(filtered);
     });
@@ -695,8 +717,17 @@
 
     // --------------- התנתקות מהחשבון ---------------
 
-    document.getElementById('btn-logout').addEventListener('click', () => {
+    // התנתקות מסודרת מול השרת וניקוי הסשן
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+        try {
+            // מחיקת עוגיית ההתחברות בשרת
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+        } catch (e) {
+            // המשך ניקוי מקומי גם במקרה של תקלת תקשורת
+        }
+        // ניקוי זיכרון הדפדפן
         sessionStorage.clear();
+        // מעבר חזרה לדף הכניסה
         window.location.href = 'login.html';
     });
 
@@ -719,9 +750,17 @@
             .replace(/'/g, '&#039;');
     }
 
-    // הפעלת בדיקת שרת וטעינת אנשי הקשר עם עליית הדף
-    verifyServerLive();
-    loadRealContacts();
+    // הפעלת אימות הסשן בדיקת השרת וטעינת אנשי הקשר עם עליית הדף
+    (async function initDashboard() {
+        // וידוא שהמשתמש מחובר מול השרת
+        const ok = await verifyActiveSession();
+        if (ok) {
+            // בדיקת מצב השרת
+            verifyServerLive();
+            // טעינת אנשי הקשר המורשים
+            loadRealContacts();
+        }
+    })();
 
 </script>
 
