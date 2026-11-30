@@ -270,6 +270,48 @@ body {
     opacity: 0.5;
 }
 
+/* כפתור מעבר מהיר לדף הצאט מתוך סרגל הצד */
+.btn-go-dashboard {
+    /* תצוגה כגוש גמיש וממורכז */
+    display: flex;
+    /* יישור אנכי למרכז */
+    align-items: center;
+    /* מירכוז אופקי */
+    justify-content: center;
+    /* רווח בין האייקון לטקסט */
+    gap: 0.6rem;
+    /* ריפוד פנימי נוח */
+    padding: 0.75rem 1rem;
+    /* מרווח מלמעלה */
+    margin-top: 0.5rem;
+    /* רקע תכלת בהיר נקי */
+    background-color: #f0f9ff;
+    /* צבע טקסט כחול המותג */
+    color: var(--brand-blue);
+    /* מסגרת כחולה עדינה */
+    border: 1px solid rgba(2, 132, 199, 0.25);
+    /* פינות מעוגלות */
+    border-radius: 10px;
+    /* גודל גופן קריא */
+    font-size: 0.9rem;
+    /* הדגשת טקסט */
+    font-weight: 700;
+    /* הסרת קו תחתון של קישור */
+    text-decoration: none;
+    /* מעבר חלק בהרחפה */
+    transition: all 0.2s ease;
+}
+
+/* עיצוב בהעברת עכבר על כפתור הצאט */
+.btn-go-dashboard:hover {
+    /* רקע כחול מלא */
+    background-color: var(--brand-blue);
+    /* טקסט לבן */
+    color: #ffffff;
+    /* צל עדין */
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+}
+
 /* כפתור התנתקות בתחתית הסרגל */
 .sidebar-footer {
     padding-top: 1rem;
@@ -335,6 +377,54 @@ body {
 .top-bar-sub {
     font-size: 0.82rem;
     color: var(--text-secondary);
+}
+
+/* אזור כפתורי הפעולה בסרגל העליון */
+.top-bar-actions {
+    /* סידור הכפתורים בשורה */
+    display: flex;
+    /* יישור אנכי למרכז */
+    align-items: center;
+    /* רווח אחיד בין הכפתורים */
+    gap: 0.75rem;
+    /* מניעת התכווצות הכפתורים */
+    flex-shrink: 0;
+}
+
+/* כפתור משני למעבר לצאט מהסרגל העליון */
+.btn-action-secondary {
+    /* תצוגה בשורה */
+    display: inline-flex;
+    /* יישור למרכז */
+    align-items: center;
+    /* רווח בין האייקון לטקסט */
+    gap: 0.5rem;
+    /* רקע לבן נקי */
+    background-color: #ffffff;
+    /* צבע כחול המותג */
+    color: var(--brand-blue);
+    /* מסגרת עדינה */
+    border: 1px solid rgba(2, 132, 199, 0.3);
+    /* ריפוד פנימי זהה לכפתור הראשי */
+    padding: 0.55rem 1.1rem;
+    /* פינות מעוגלות */
+    border-radius: 8px;
+    /* הדגשת טקסט */
+    font-weight: 700;
+    /* גודל גופן */
+    font-size: 0.85rem;
+    /* הסרת קו תחתון */
+    text-decoration: none;
+    /* מעבר חלק */
+    transition: all 0.2s ease;
+}
+
+/* עיצוב בהעברת עכבר על כפתור הצאט העליון */
+.btn-action-secondary:hover {
+    /* רקע תכלת בהיר */
+    background-color: #f0f9ff;
+    /* הדגשת מסגרת */
+    border-color: var(--brand-blue);
 }
 
 .btn-action-primary {
@@ -1258,4 +1348,239 @@ body {
     .admin-main {
         padding: 1.5rem;
     }
+}
+
+
+/* סידור כפתורי עריכה ומחיקה אחד ליד השני בטבלה */
+.action-buttons-group {
+    /* סידור הכפתורים בשורה */
+    display: inline-flex;
+    /* יישור למרכז */
+    align-items: center;
+    /* רווח בין העריכה למחיקה */
+    gap: 6px;
+}
+
+/* כפתור עריכת שם משתמש בטבלה */
+.btn-edit {
+    /* רוחב קבוע */
+    width: 32px;
+    /* גובה קבוע */
+    height: 32px;
+    /* פינות מעוגלות */
+    border-radius: 8px;
+    /* רקע תכלת בהיר */
+    background-color: #f0f9ff;
+    /* צבע אייקון כחול */
+    color: var(--brand-blue);
+    /* מסגרת עדינה */
+    border: 1px solid rgba(2, 132, 199, 0.25);
+    /* סמן לחיצה */
+    cursor: pointer;
+    /* מירכוז האייקון */
+    display: inline-flex;
+    /* יישור אנכי */
+    align-items: center;
+    /* מירכוז אופקי */
+    justify-content: center;
+    /* מעבר חלק בהרחפה */
+    transition: all 0.2s ease;
+}
+
+/* עיצוב בהעברת עכבר על כפתור העריכה */
+.btn-edit:hover {
+    /* רקע כחול מלא */
+    background-color: var(--brand-blue);
+    /* אייקון לבן */
+    color: #ffffff;
+}
+
+/* רקע כהה שקוף מאחורי חלון העריכה */
+.modal-backdrop {
+    /* מיקום קבוע מעל כל הדף */
+    position: fixed;
+    /* מתיחה על כל המסך */
+    inset: 0;
+    /* רקע כהה חצי שקוף */
+    background-color: rgba(15, 23, 42, 0.45);
+    /* מירכוז התיבה באמצע המסך */
+    display: flex;
+    /* יישור אנכי למרכז */
+    align-items: center;
+    /* מירכוז אופקי */
+    justify-content: center;
+    /* שכבה עליונה מעל הכל */
+    z-index: 200;
+}
+
+/* תיבת חלון עריכת פרטי המשתמש */
+.modal-box {
+    /* רקע לבן נקי */
+    background-color: #ffffff;
+    /* רוחב נוח לחלון */
+    width: 100%;
+    /* רוחב מקסימלי */
+    max-width: 420px;
+    /* פינות מעוגלות */
+    border-radius: 14px;
+    /* צל עמוק ועדין */
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+    /* מסגרת עדינה */
+    border: 1px solid var(--border-light);
+    /* חיתוך פינות נקי */
+    overflow: hidden;
+}
+
+/* כותרת חלון העריכה */
+.modal-header {
+    /* סידור הכותרת וכפתור הסגירה בשורה */
+    display: flex;
+    /* הצמדה לקצוות */
+    justify-content: space-between;
+    /* יישור אנכי למרכז */
+    align-items: center;
+    /* ריפוד פנימי */
+    padding: 1rem 1.25rem;
+    /* קו הפרדה תחתון */
+    border-bottom: 1px solid var(--border-light);
+}
+
+/* כפתור סגירה של חלון העריכה */
+.modal-close-btn {
+    /* ללא רקע */
+    background: transparent;
+    /* ללא מסגרת */
+    border: none;
+    /* צבע אפור נעים */
+    color: var(--text-secondary);
+    /* גודל אייקון */
+    font-size: 1.1rem;
+    /* סמן לחיצה */
+    cursor: pointer;
+}
+
+/* גוף טופס העריכה */
+.modal-body {
+    /* ריפוד פנימי */
+    padding: 1.25rem;
+    /* סידור שדות בטור */
+    display: flex;
+    /* כיוון אנכי */
+    flex-direction: column;
+    /* רווח בין השדות */
+    gap: 1rem;
+}
+
+/* אזור שדה קלט בתוך חלון העריכה */
+.modal-field {
+    /* סידור התווית מעל השדה */
+    display: flex;
+    /* כיוון אנכי */
+    flex-direction: column;
+    /* רווח קטן */
+    gap: 0.4rem;
+}
+
+/* תווית של שדה בחלון העריכה */
+.modal-field label {
+    /* גודל גופן */
+    font-size: 0.85rem;
+    /* הדגשה */
+    font-weight: 700;
+    /* צבע טקסט */
+    color: var(--text-primary);
+}
+
+/* תיבת הקלט בחלון העריכה */
+.modal-field input {
+    /* ריפוד פנימי */
+    padding: 0.65rem 0.85rem;
+    /* מסגרת עדינה */
+    border: 1px solid var(--border-light);
+    /* פינות מעוגלות */
+    border-radius: 8px;
+    /* גודל טקסט */
+    font-size: 0.95rem;
+    /* ביטול מסגרת ברירת מחדל */
+    outline: none;
+}
+
+/* הדגשת שדה הקלט בזמן כתיבה */
+.modal-field input:focus {
+    /* צבע מסגרת כחול המותג */
+    border-color: var(--brand-blue);
+}
+
+/* אזור כפתורי השמירה והביטול */
+.modal-footer {
+    /* סידור הכפתורים בשורה */
+    display: flex;
+    /* הצמדה לשמאל */
+    justify-content: flex-end;
+    /* רווח בין הכפתורים */
+    gap: 0.65rem;
+    /* מרווח מלמעלה */
+    margin-top: 0.5rem;
+}
+
+/* כפתור ביטול עריכה */
+.btn-modal-cancel {
+    /* ריפוד פנימי */
+    padding: 0.55rem 1rem;
+    /* רקע אפור עדין */
+    background-color: #f1f5f9;
+    /* צבע טקסט */
+    color: var(--text-primary);
+    /* ללא מסגרת */
+    border: none;
+    /* פינות מעוגלות */
+    border-radius: 8px;
+    /* הדגשת טקסט */
+    font-weight: 600;
+    /* סמן לחיצה */
+    cursor: pointer;
+}
+
+/* כפתור שמירת שינויים */
+.btn-modal-save {
+    /* ריפוד פנימי */
+    padding: 0.55rem 1.15rem;
+    /* רקע כחול המותג */
+    background: var(--brand-gradient);
+    /* טקסט לבן */
+    color: #ffffff;
+    /* ללא מסגרת */
+    border: none;
+    /* פינות מעוגלות */
+    border-radius: 8px;
+    /* הדגשת טקסט */
+    font-weight: 700;
+    /* סמן לחיצה */
+    cursor: pointer;
+}
+
+/* הודעת חיווי צפה לאישור פעולות */
+.admin-toast {
+    /* מיקום קבוע בתחתית המסך */
+    position: fixed;
+    /* מרחק מתחתית */
+    bottom: 24px;
+    /* מרחק משמאל */
+    left: 24px;
+    /* רקע כהה אלגנטי */
+    background-color: #0f172a;
+    /* טקסט לבן */
+    color: #ffffff;
+    /* ריפוד פנימי */
+    padding: 0.75rem 1.25rem;
+    /* פינות מעוגלות */
+    border-radius: 10px;
+    /* גודל טקסט */
+    font-size: 0.88rem;
+    /* הדגשה */
+    font-weight: 600;
+    /* צל עדין */
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    /* שכבה עליונה */
+    z-index: 300;
 }

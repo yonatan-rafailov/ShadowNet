@@ -1,419 +1,382 @@
-<!DOCTYPE html> <!-- הגדרת סוג המסמך כ-HTML5 תקני -->
-<html lang="he" dir="rtl"> <!-- הגדרת שפת הדף וכיוון כתיבה מימין לשמאל עבור הממשק -->
-<head> <!-- ראש הדף שמכיל הגדרות ומשאבים -->
-    <meta charset="UTF-8"> <!-- קידוד תווים רחב התומך בעברית ובאנגלית -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- התאמת התצוגה לכל המסכים -->
-    <title>ShadowNet - פאנל ניהול מאובטח</title> <!-- כותרת הלשונית בדפדפן - ShadowNet -->
+<!-- הגדרת סוג המסמך כדף אינטרנט תקני -->
+<!DOCTYPE html>
+<!-- הגדרת שפת הדף עברית וכיוון קריאה מימין לשמאל -->
+<html lang="he" dir="rtl">
+<!-- חלק הראש של הדף המכיל הגדרות וקישורים -->
+<head>
+    <!-- קידוד תווים מלא התומך בעברית ובאנגלית -->
+    <meta charset="UTF-8">
+    <!-- התאמה אוטומטית למסכי מחשב ונייד -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- כותרת הלשונית בדפדפן -->
+    <title>ShadowNet - פאנל ניהול</title>
 
-    <!-- פונטים מודרניים מגוגל -->
+    <!-- חיבור מוקדם לשרת הגופנים של גוגל -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- חיבור מאובטח לגופנים -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- ספריית האייקונים FontAwesome -->
+    <!-- טעינת גופנים נקיים לעברית ולאנגלית -->
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- ספריית אייקונים עם חתימת אבטחה מלאה -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
-    
-    <!-- אייקון הלשונית של ShadowNet -->
+
+    <!-- סמל האתר בלשונית הדפדפן -->
     <link rel="icon" type="image/png" href="../shadownet-shield-logo.png">
-    
-    <!-- קובץ העיצוב של פאנל הניהול -->
-    <link rel="stylesheet" href="admin.css?v=25">
-    <script src="admin.js?v=25" defer></script>
+
+    <!-- קישור לקובץ העיצוב הנקי של פאנל הניהול -->
+    <link rel="stylesheet" href="admin.css?v=31">
+    <!-- קישור לקובץ הסקריפט של פאנל הניהול -->
+    <script src="admin.js?v=31" defer></script>
+<!-- סיום חלק הראש -->
 </head>
+<!-- גוף הדף הראשי -->
 <body>
 
-    <!-- מעטפת הפריסה הראשית: סרגל צד ימני + תוכן ראשי משמאל -->
+    <!-- מעטפת ראשית המחלקת את המסך לסרגל צד ותוכן ראשי -->
     <div class="admin-layout">
 
-        <!-- ==============================================
-             סרגל ניווט צדדי ימני (Right Sidebar)
-             ============================================== -->
+        <!-- סרגל ניווט צדדי בצד ימין -->
         <aside class="admin-sidebar">
 
-            <!-- מיתוג עליון של המערכת -->
+            <!-- אזור הלוגו והשם של המערכת -->
             <div class="sidebar-brand">
+                <!-- מסגרת לוגו המערכת -->
                 <div class="brand-logo-box">
+                    <!-- תמונת הלוגו -->
                     <img src="../shadownet-shield-logo.png" alt="ShadowNet Logo" class="brand-logo-img">
                 </div>
+                <!-- טקסט המותג -->
                 <div class="brand-text">
+                    <!-- שם המערכת באנגלית -->
                     <h1 class="brand-title">ShadowNet</h1>
+                    <!-- תגית תפקיד הפאנל -->
                     <span class="brand-badge">ADMIN CONSOLE</span>
                 </div>
             </div>
 
-            <!-- פרופיל מנהל מחובר -->
+            <!-- כרטיס פרטי המנהל המחובר -->
             <div class="admin-profile-card">
-                <div class="profile-avatar" id="adminAvatar">A</div>
+                <!-- עיגול אות ראשונה של המנהל -->
+                <div class="profile-avatar" id="adminAvatar">Y</div>
+                <!-- אזור שם ואימייל המנהל -->
                 <div class="profile-info">
+                    <!-- שם המנהל -->
                     <div class="profile-name" id="adminFullName">מנהל מערכת</div>
-                    <div class="profile-email" id="adminEmailDisplay">admin@shadownet.com</div>
+                    <!-- אימייל המנהל -->
+                    <div class="profile-email" id="adminEmailDisplay">28yonatan@gmail.com</div>
                 </div>
+                <!-- נקודה ירוקה שמראה שהמנהל מחובר -->
                 <span class="online-indicator" title="מחובר כעת"></span>
             </div>
 
-            <!-- כותרת תפריט ניווט -->
+            <!-- כותרת קטנה מעל תפריט הניווט -->
             <div class="sidebar-section-title">ניווט במערכת</div>
 
-            <!-- רשימת קישורי ניווט לבחירת דף -->
+            <!-- תפריט ניווט הכולל רק את הטבלה ואת סטטוס השרת -->
             <nav class="sidebar-nav">
-                <!-- דף ניהול משתמשים (פעיל כעת) -->
+                <!-- כפתור מעבר לטבלת ניהול המשתמשים -->
                 <button class="nav-item active" onclick="switchView('users')" id="nav-users">
+                    <!-- אייקון משתמשים -->
                     <span class="nav-icon"><i class="fa-solid fa-users-gear"></i></span>
+                    <!-- כיתוב הכפתור -->
                     <span class="nav-label">ניהול משתמשים</span>
+                    <!-- בועה המציגה כמה משתמשים יש -->
                     <span class="nav-pill" id="navUsersCount">0</span>
                 </button>
 
-                <!-- דף סטטוס שרת ותקשורת Socket -->
+                <!-- כפתור מעבר למסך סטטוס השרת -->
                 <button class="nav-item" onclick="switchView('status')" id="nav-status">
-                    <span class="nav-icon"><i class="fa-solid fa-network-wired"></i></span>
-                    <span class="nav-label">סטטוס שרת (Socket)</span>
-                </button>
-
-                <!-- דף לוגים ואבטחה -->
-                <button class="nav-item" onclick="switchView('security')" id="nav-security">
-                    <span class="nav-icon"><i class="fa-solid fa-shield-halved"></i></span>
-                    <span class="nav-label">יומן אבטחה ואימות</span>
+                    <!-- אייקון שרת ורשת -->
+                    <span class="nav-icon"><i class="fa-solid fa-server"></i></span>
+                    <!-- כיתוב הכפתור -->
+                    <span class="nav-label">סטטוס שרת</span>
                 </button>
             </nav>
 
-            <!-- אזור התנתקות תחתון (נעוץ בתחתית סרגל הצד) -->
+            <!-- כותרת קטנה מעל קישור המעבר לצאט -->
+            <div class="sidebar-section-title">מעבר מהיר</div>
+
+            <!-- כפתור בולט למעבר בלחיצה אחת לדף הצאט -->
+            <a href="../dashboard/dashboard.html" class="btn-go-dashboard" title="מעבר למסך ההודעות והצאט">
+                <!-- אייקון הודעות -->
+                <i class="fa-solid fa-comments"></i>
+                <!-- טקסט הכפתור -->
+                <span>מעבר לצאט (Dashboard)</span>
+            </a>
+
+            <!-- אזור תחתון בסרגל לכפתור התנתקות -->
             <div class="sidebar-footer">
-                <button onclick="handleLogout()" class="btn-sidebar-logout" title="התנתק מיד מפאנל הניהול">
+                <!-- כפתור התנתקות מסודרת מהשרת -->
+                <button onclick="handleLogout()" class="btn-sidebar-logout" title="יציאה מהחשבון">
+                    <!-- אייקון יציאה -->
                     <i class="fa-solid fa-right-from-bracket"></i>
+                    <!-- טקסט הכפתור -->
                     <span>התנתקות מהמערכת</span>
                 </button>
             </div>
 
         </aside>
 
-        <!-- ==============================================
-             אזור התוכן הראשי בצד שמאל (Main Content)
-             ============================================== -->
+        <!-- אזור התוכן המרכזי בצד שמאל -->
         <main class="admin-main">
 
-            <!-- סרגל עליון של אזור התוכן -->
+            <!-- סרגל עליון עם ברכה וכפתורי פעולה מהירים -->
             <header class="top-bar">
+                <!-- אזור כותרת הדף -->
                 <div class="top-bar-title">
-                    <h2 id="currentViewTitle">ברוך הבא yonatan rafailov</h2>
-                    <p class="top-bar-sub">פאנל ניהול ShadowNet &bull; ניטור משתמשים, סטטוס אימות נתונים והצפנות PostgreSQL</p>
+                    <!-- כותרת ראשית המציגה את שם המנהל -->
+                    <h2 id="currentViewTitle">פאנל ניהול המשתמשים</h2>
+                    <!-- תיאור קצר ונקי מתחת לכותרת -->
+                    <p class="top-bar-sub">ניטור משתמשים רשומים, בדיקת חיבור למסד הנתונים וסטטוס שרת בזמן אמת</p>
                 </div>
 
+                <!-- אזור כפתורים בפינה השמאלית העליונה -->
                 <div class="top-bar-actions">
-                    <button class="btn-action-primary" onclick="fetchUsers()" title="רענן נתונים בזמן אמת">
+                    <!-- כפתור רענון נתונים מלא מהשרת -->
+                    <button class="btn-action-primary" onclick="refreshAllData()" title="רענון נתונים בזמן אמת">
+                        <!-- אייקון רענון מסתובב -->
                         <i class="fa-solid fa-rotate-right" id="refreshIcon"></i>
+                        <!-- טקסט הכפתור -->
                         <span>רענן נתונים</span>
                     </button>
                 </div>
             </header>
 
-            <!-- כרטיסי סטטיסטיקות מפתח (KPIs) בעיצוב נקי -->
+            <!-- שורת כרטיסי מידע מרכזיים -->
             <section class="stats-row">
 
-                <!-- כרטיס 1: סה"כ משתמשים -->
+                <!-- כרטיס ראשון המציג את סך כל המשתמשים -->
                 <div class="kpi-card">
+                    <!-- מסגרת אייקון כחולה -->
                     <div class="kpi-icon-box blue">
+                        <!-- אייקון קבוצת אנשים -->
                         <i class="fa-solid fa-users"></i>
                     </div>
+                    <!-- נתוני הכרטיס -->
                     <div class="kpi-data">
-                        <span class="kpi-label">סה"כ משתמשים</span>
+                        <!-- תווית תיאור -->
+                        <span class="kpi-label">סך הכל משתמשים</span>
+                        <!-- המספר הדינמי שנטען מהשרת -->
                         <span class="kpi-number" id="totalUsersCount">0</span>
                     </div>
                 </div>
 
-                <!-- כרטיס 2: משתמשים מחוברים -->
+                <!-- כרטיס שני המציג משתמשים פעילים -->
                 <div class="kpi-card">
+                    <!-- מסגרת אייקון ירוקה -->
                     <div class="kpi-icon-box green">
+                        <!-- אייקון אישור -->
                         <i class="fa-solid fa-circle-check"></i>
                     </div>
+                    <!-- נתוני הכרטיס -->
                     <div class="kpi-data">
+                        <!-- שורת כותרת עם נקודה חיה -->
                         <div class="kpi-label-flex">
+                            <!-- נקודה ירוקה מהבהבת -->
                             <span class="pulse-live"></span>
+                            <!-- תווית תיאור -->
                             <span class="kpi-label">משתמשים פעילים</span>
                         </div>
+                        <!-- המספר הדינמי -->
                         <span class="kpi-number" id="onlineUsersCount">0</span>
                     </div>
                 </div>
 
-                <!-- כרטיס 3: סטטוס שרת ומסד נתונים -->
+                <!-- כרטיס שלישי המציג את מצב מסד הנתונים -->
                 <div class="kpi-card">
+                    <!-- מסגרת אייקון תכלת -->
                     <div class="kpi-icon-box cyan">
+                        <!-- אייקון מסד נתונים -->
                         <i class="fa-solid fa-database"></i>
                     </div>
+                    <!-- נתוני הכרטיס -->
                     <div class="kpi-data">
+                        <!-- תווית תיאור -->
                         <span class="kpi-label">מסד נתונים ShadowNet</span>
-                        <span class="kpi-status-text">PostgreSQL מחובר</span>
+                        <!-- סטטוס חיבור מהיר -->
+                        <span class="kpi-status-text" id="kpiDbStatus">PostgreSQL מחובר</span>
                     </div>
                 </div>
 
             </section>
 
-            <!-- תצוגה 1: טבלת המשתמשים (ברירת מחדל) -->
+            <!-- תצוגה ראשונה טבלת ניהול המשתמשים -->
             <section class="content-panel" id="view-users-panel">
 
-                <!-- סרגל כלי חיפוש וסינון מעל הטבלה -->
+                <!-- שורת חיפוש ומונה תוצאות מעל הטבלה -->
                 <div class="table-header-controls">
+                    <!-- תיבת חיפוש מהיר -->
                     <div class="search-input-group">
+                        <!-- אייקון זכוכית מגדלת -->
                         <i class="fa-solid fa-magnifying-glass search-ico"></i>
-                        <input type="text" id="userSearch" placeholder="חיפוש מהיר לפי שם, אימייל, כינוי או מזהה ID...">
+                        <!-- שדה הקלט לסינון משתמשים -->
+                        <input type="text" id="userSearch" placeholder="חיפוש מהיר לפי שם, אימייל, כינוי או מזהה">
                     </div>
+                    <!-- תצוגת כמות המשתמשים המוצגת -->
                     <div class="table-summary-info">
                         נמצאו <strong id="shownUsersCount">0</strong> משתמשים
                     </div>
                 </div>
 
-                <!-- מעטפת הטבלה (כיווניות LTR עבור נתוני אנגלית, אימיילים והאש) -->
+                <!-- מעטפת הטבלה בכיוון משמאל לימין עבור אימיילים ונתונים באנגלית -->
                 <div class="table-wrapper" dir="ltr">
+                    <!-- טבלת המשתמשים המעוצבת -->
                     <table class="modern-table">
+                        <!-- כותרות העמודות של הטבלה -->
                         <thead>
                             <tr>
+                                <!-- עמודת מזהה -->
                                 <th style="width: 60px;">ID</th>
+                                <!-- עמודת שם וכינוי -->
                                 <th>User</th>
+                                <!-- עמודת אימייל -->
                                 <th>Email Address</th>
+                                <!-- עמודת אימות -->
                                 <th>Email 2FA</th>
+                                <!-- עמודת מצב חיבור -->
                                 <th>Status</th>
-                                <th>Password Hash (SHA-256)</th>
+                                <!-- עמודת רמת הצפנת הסיסמה -->
+                                <th>Encryption</th>
+                                <!-- עמודת תאריך הרשמה -->
                                 <th>Registered</th>
+                                <!-- עמודת פעולת מחיקה -->
                                 <th style="text-align: center; width: 90px;">Action</th>
                             </tr>
                         </thead>
+                        <!-- גוף הטבלה שמתמלא אוטומטית מהשרת -->
                         <tbody id="usersTableBody">
-                            <!-- השורות יוזרקו אוטומטית מקוד ה-JavaScript -->
                         </tbody>
                     </table>
                 </div>
 
             </section>
 
-            <!-- תצוגה 2: סטטוס שרת ותקשורת (Socket Infrastructure) -->
+            <!-- תצוגה שנייה סטטוס השרת והתשתיות -->
             <section class="content-panel" id="view-status-panel" style="display: none;">
+                <!-- מיכל כרטיס הסטטוס -->
                 <div class="system-status-container">
+                    <!-- קופסת כרטיס סטטוס מעוצבת -->
                     <div class="status-card-box">
+                        <!-- כותרת הכרטיס -->
                         <div class="status-box-header">
+                            <!-- שם ותיאור הכרטיס -->
                             <div class="status-box-title">
+                                <!-- אייקון שרת -->
                                 <i class="fa-solid fa-server"></i>
-                                <span>סטטוס שרת ותשתיות תקשורת (System Infrastructure)</span>
+                                <!-- טקסט הכותרת -->
+                                <span>סטטוס שרת ותשתיות תקשורת</span>
                             </div>
+                            <!-- תגית ניטור חי -->
                             <span class="live-pill"><span class="pulse-dot"></span> LIVE MONITOR</span>
                         </div>
 
+                        <!-- רשימת נתוני הסטטוס -->
                         <div class="status-rows-list">
-                            <!-- שורה 1: סטטוס שרת Socket -->
+                            <!-- שורה ראשונה מצב שרת הווב והאיי פי איי -->
                             <div class="status-item-row">
-                                <span class="status-item-label">סטטוס שרת (Socket)</span>
+                                <!-- שם הפרמטר -->
+                                <span class="status-item-label">סטטוס שרת ראשי</span>
+                                <!-- ערך דינמי המתעדכן בזמן אמת -->
                                 <span class="status-item-value" id="socketStatusDisplay">
                                     <span class="status-dot-circle green"></span> מחובר ותקין
                                 </span>
                             </div>
 
-                            <!-- שורה 2: פרוטוקול תקשורת -->
+                            <!-- שורה שנייה פרוטוקול תקשורת -->
                             <div class="status-item-row">
+                                <!-- שם הפרמטר -->
                                 <span class="status-item-label">פרוטוקול תקשורת</span>
-                                <span class="status-item-value font-mono">WebSocket (TCP) / TCP Socket</span>
+                                <!-- ערך קבוע -->
+                                <span class="status-item-value font-mono">HTTPS REST / AES-GCM Socket</span>
                             </div>
 
-                            <!-- שורה 3: סוג מסד נתונים -->
+                            <!-- שורה שלישית סוג מסד נתונים -->
                             <div class="status-item-row">
+                                <!-- שם הפרמטר -->
                                 <span class="status-item-label">סוג מסד נתונים</span>
+                                <!-- ערך קבוע -->
                                 <span class="status-item-value font-mono">PostgreSQL</span>
                             </div>
 
-                            <!-- שורה 4: מצב מסד נתונים -->
+                            <!-- שורה רביעית מצב מסד הנתונים -->
                             <div class="status-item-row">
+                                <!-- שם הפרמטר -->
                                 <span class="status-item-label">מצב מסד נתונים</span>
+                                <!-- ערך דינמי המתעדכן בזמן אמת -->
                                 <span class="status-item-value" id="dbStatusDisplay">
                                     <span class="status-dot-circle green"></span> מחובר ותקין
                                 </span>
                             </div>
 
-                            <!-- שורה 5: פורט האזנה -->
+                            <!-- שורה חמישית פורט השרת -->
                             <div class="status-item-row">
-                                <span class="status-item-label">פורט האזנה</span>
-                                <span class="status-item-value font-mono font-bold">5057</span>
+                                <!-- שם הפרמטר -->
+                                <span class="status-item-label">פורט שרת API</span>
+                                <!-- מספר הפורט -->
+                                <span class="status-item-value font-mono font-bold">5000 / 7000</span>
+                            </div>
+
+                            <!-- שורה שישית פורט הסוקט הטקטי -->
+                            <div class="status-item-row">
+                                <!-- שם הפרמטר -->
+                                <span class="status-item-label">פורט סוקט טקטי</span>
+                                <!-- מספר הפורט -->
+                                <span class="status-item-value font-mono font-bold">5050</span>
                             </div>
                         </div>
                     </div>
                 </div>
-            </section>
-
-            <!-- תצוגה 3: יומן אבטחה, אימות והגנות ShadowNet -->
-            <section class="content-panel" id="view-security-panel" style="display: none;">
-                
-                <!-- כרטיס מבוא עליון לאבטחה -->
-                <div class="security-intro-box">
-                    <div class="security-shield-badge">
-                        <i class="fa-solid fa-shield-halved"></i>
-                        <span>CYBER DEFENSE & AUDIT LOG</span>
-                    </div>
-                    <h3>יומן אבטחה, שליחת קודי אימות והגנות ShadowNet</h3>
-                    <p>כל ניסיונות האימות, איפוס הסיסמאות, שליחת קודי ה-OTP ותקשורת ה-Socket מתועדים ומאומתים בזמן אמת מול שרת ה-SMTP ומסד הנתונים PostgreSQL.</p>
-                </div>
-
-                <!-- גריד כרטיסי שירותי אבטחה (SMTP + Hashing) בעיצוב מסודר -->
-                <div class="security-cards-grid">
-                    
-                    <!-- כרטיס 1: שירות שליחת אימיילים ואימות OTP -->
-                    <div class="sec-card">
-                        <div class="sec-card-header">
-                            <div class="sec-card-header-icon blue">
-                                <i class="fa-solid fa-envelope-circle-check"></i>
-                            </div>
-                            <div class="sec-card-header-text">
-                                <h4>שירות שליחת אימיילים (SMTP)</h4>
-                                <span class="sec-card-sub">אימות משתמשים וקודי OTP חד-פעמיים</span>
-                            </div>
-                            <span class="sec-badge ok">
-                                <span class="status-dot-circle green"></span> שירות פעיל
-                            </span>
-                        </div>
-                        <div class="sec-card-body">
-                            <div class="sec-prop-row">
-                                <span class="sec-prop-label">שרת שולח:</span>
-                                <span class="sec-prop-value" dir="ltr">shadownet.security@gmail.com</span>
-                            </div>
-                            <div class="sec-prop-row">
-                                <span class="sec-prop-label">פרוטוקול אבטחה:</span>
-                                <span class="sec-prop-value" dir="ltr">TLS / SSL (Port 587)</span>
-                            </div>
-                            <div class="sec-prop-row">
-                                <span class="sec-prop-label">תוקף קוד אימות:</span>
-                                <span class="sec-prop-value">10 דקות (חד-פעמי לכל פעולה)</span>
-                            </div>
-                            <div class="sec-prop-row">
-                                <span class="sec-prop-label">הגנה נגד ספאם:</span>
-                                <span class="sec-prop-value">ביטול קודים ישנים אוטומטית</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- כרטיס 2: מנגנון הצפנת סיסמאות SHA-256 -->
-                    <div class="sec-card">
-                        <div class="sec-card-header">
-                            <div class="sec-card-header-icon cyan">
-                                <i class="fa-solid fa-lock"></i>
-                            </div>
-                            <div class="sec-card-header-text">
-                                <h4>מנגנון הצפנת סיסמאות</h4>
-                                <span class="sec-card-sub">אבטחת אימות חד-כיוונית ב-PostgreSQL</span>
-                            </div>
-                            <span class="sec-badge ok">
-                                <span class="status-dot-circle green"></span> 100% מוצפן
-                            </span>
-                        </div>
-                        <div class="sec-card-body">
-                            <div class="sec-prop-row">
-                                <span class="sec-prop-label">אלגוריתם הצפנה:</span>
-                                <span class="sec-prop-value font-mono" dir="ltr">SHA-256 Cryptographic Hash</span>
-                            </div>
-                            <div class="sec-prop-row">
-                                <span class="sec-prop-label">רמת הגנה:</span>
-                                <span class="sec-prop-value">חד-כיווני (Non-Reversible)</span>
-                            </div>
-                            <div class="sec-prop-row">
-                                <span class="sec-prop-label">מניעת פריצות:</span>
-                                <span class="sec-prop-value">חסינות בפני דליפות מאגר נתונים</span>
-                            </div>
-                            <div class="sec-prop-row">
-                                <span class="sec-prop-label">אבטחת שידור:</span>
-                                <span class="sec-prop-value">אימות לפני שמירה ב-Database</span>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- כלי אינטראקטיבי: בדיקת הצפנת SHA-256 בזמן אמת (פיצ'ר חדש ועובד) -->
-                <div class="crypto-tester-container">
-                    <div class="crypto-tester-box">
-                        <div class="crypto-tester-header">
-                            <div class="crypto-tester-title">
-                                <i class="fa-solid fa-fingerprint"></i>
-                                <div>
-                                    <h4 style="margin:0; font-size: 1.05rem; font-weight:800;">כלי בדיקת הצפנה חי בזמן אמת (Live SHA-256 Tester)</h4>
-                                    <span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 500;">מנוע הצפנה מקומי הפועל בתוך הדפדפן להדגמת פעולת האלגוריתם</span>
-                                </div>
-                            </div>
-                            <span class="crypto-pill"><i class="fa-solid fa-bolt"></i> פיצ'ר אינטראקטיבי</span>
-                        </div>
-                        <div class="crypto-tester-body">
-                            <p class="crypto-tester-desc">הקלד כל סיסמה או טקסט וראה בזמן אמת כיצד מנגנון האבטחה של ShadowNet מייצר את ה-Hash המאובטח:</p>
-                            
-                            <div class="crypto-input-flex">
-                                <div class="crypto-input-wrap">
-                                    <i class="fa-solid fa-key"></i>
-                                    <input type="text" id="cryptoInput" placeholder="הקלד כאן מחרוזת או סיסמה לבדיקה..." value="Admin#2026" oninput="runLiveCryptoHash()">
-                                </div>
-                                <button class="btn-action-primary" onclick="generateAndLogAuditTest()">
-                                    <i class="fa-solid fa-shield-halved"></i>
-                                    <span>רשום אירוע ביומן האבטחה</span>
-                                </button>
-                            </div>
-
-                            <div class="crypto-result-wrap">
-                                <div class="crypto-result-label">
-                                    <span>תוצאת ה-Hash המוצפנת (SHA-256 Hex Digest):</span>
-                                    <button class="btn-copy-hash" onclick="copyCryptoHash()" title="העתק מחרוזת Hash">
-                                        <i class="fa-regular fa-copy" id="copyHashIcon"></i> <span id="copyHashText">העתק Hash</span>
-                                    </button>
-                                </div>
-                                <div class="crypto-hash-display" id="cryptoHashDisplay" dir="ltr">...טוען הצפנה...</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- יומן אירועי אבטחה ואימות חי (Live Security Audit Trail Table) -->
-                <div class="audit-log-container">
-                    <div class="audit-card-box">
-                        <div class="audit-box-header">
-                            <div class="audit-box-title">
-                                <i class="fa-solid fa-list-check"></i>
-                                <div>
-                                    <h4 style="margin: 0; font-size: 1.05rem; font-weight:800;">יומן אירועי אבטחה ואימות (Live Security Audit Trail)</h4>
-                                    <span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 500;">תיעוד פעולות אימות, בדיקות שרת, בקשות OTP ותקשורת Socket</span>
-                                </div>
-                            </div>
-                            <div class="audit-box-actions">
-                                <button class="btn-audit-tool" onclick="runServerSecurityPing()" title="שלח בדיקת פינג לשרת">
-                                    <i class="fa-solid fa-satellite-dish"></i>
-                                    <span>בדיקת פינג לשרת</span>
-                                </button>
-                                <button class="btn-audit-tool" onclick="refreshAuditLogs()" title="רענן יומן">
-                                    <i class="fa-solid fa-rotate-right"></i>
-                                    <span>רענן יומן</span>
-                                </button>
-                                <button class="btn-audit-tool danger" onclick="clearAuditLogs()" title="נקה יומן אירועים">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                    <span>נקה יומן</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- טבלת אירועי האבטחה -->
-                        <div class="table-responsive">
-                            <table class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th style="width: 160px;">חותמת זמן</th>
-                                        <th>סוג אירוע אבטחה</th>
-                                        <th>משתמש / יעד</th>
-                                        <th>ערוץ / פורט</th>
-                                        <th>פרטי אימות</th>
-                                        <th style="text-align: center; width: 120px;">סטטוס</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="auditLogsTableBody">
-                                    <!-- נבנה דינמית על ידי admin.js -->
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
             </section>
 
         </main>
-
     </div>
+
+    <!-- חלון קופץ לעריכת שם מלא וכינוי של משתמש -->
+    <div class="modal-backdrop" id="editUserModal" style="display: none;">
+        <!-- תיבת החלון המעוצבת -->
+        <div class="modal-box">
+            <!-- כותרת חלון העריכה -->
+            <div class="modal-header">
+                <!-- טקסט הכותרת -->
+                <h3>עריכת פרטי משתמש</h3>
+                <!-- כפתור סגירה מהיר -->
+                <button type="button" class="modal-close-btn" onclick="closeEditModal()">
+                    <!-- אייקון סגירה -->
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <!-- גוף טופס העריכה -->
+            <form class="modal-body" onsubmit="saveEditedUser(event)">
+                <!-- שדה נסתר לשמירת מזהה המשתמש הנערך -->
+                <input type="hidden" id="editUserId">
+                <!-- שדה עריכת שם מלא -->
+                <div class="modal-field">
+                    <!-- תווית השדה -->
+                    <label for="editFullName">שם מלא</label>
+                    <!-- תיבת הקלט -->
+                    <input type="text" id="editFullName" required minlength="2" maxlength="50">
+                </div>
+                <!-- שדה עריכת כינוי -->
+                <div class="modal-field">
+                    <!-- תווית השדה -->
+                    <label for="editUsername">שם משתמש</label>
+                    <!-- תיבת הקלט -->
+                    <input type="text" id="editUsername" required minlength="2" maxlength="50">
+                </div>
+                <!-- אזור כפתורי שמירה וביטול -->
+                <div class="modal-footer">
+                    <!-- כפתור ביטול -->
+                    <button type="button" class="btn-modal-cancel" onclick="closeEditModal()">ביטול</button>
+                    <!-- כפתור שמירה -->
+                    <button type="submit" class="btn-modal-save" id="saveEditBtn">שמור שינויים</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- הודעת חיווי צפה לאישור פעולות ורענון -->
+    <div class="admin-toast" id="adminToast" style="display: none;"></div>
 
 </body>
 </html>

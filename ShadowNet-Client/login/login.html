@@ -15,8 +15,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
     
     <!-- עיצוב ואייקון מגן של ShadowNet -->
-    <link rel="icon" type="image/png" href="shadownet-shield-logo.png">
-    <link rel="stylesheet" href="style.css?v=14">
+    <link rel="icon" type="image/png" href="../shadownet-shield-logo.png">
+    <!-- קישור לקובץ העיצוב המעודכן -->
+    <link rel="stylesheet" href="style.css?v=16">
     <!-- סקריפט אימות שדות משותף -->
     <script src="validation.js?v=3"></script>
 </head>
@@ -28,7 +29,7 @@
         <div class="brand-side">
             <div class="brand-content">
                 <div class="logo-container">
-                    <img src="shadownet-shield-logo.png" alt="ShadowNet Logo" class="brand-logo-img">
+                    <img src="../shadownet-shield-logo.png" alt="ShadowNet Logo" class="brand-logo-img">
                 </div>
                 <p class="app-tagline">CYBER SECURITY &amp; VERIFICATION</p>
             </div>
@@ -90,6 +91,11 @@
                 <!-- כפתור כניסה לחשבון -->
                 <button type="submit" class="submit-btn" id="login-submit-btn">Login to Account</button>
             </form>
+
+            <!-- קישור נקי לדף מדיניות הפרטיות באנגלית -->
+            <p class="legal-footer-note">
+                Protected by ShadowNet &bull; <a href="privacy.html">Privacy Policy</a>
+            </p>
 
         </div>
 
@@ -232,9 +238,9 @@
                     // הפניה לדף המתאים
                     setTimeout(() => {
                         if (isAdmin) {
-                            window.location.href = "admin/admin.html"; // מנהל מועבר לאדמין
+                            window.location.href = "../admin/admin.html"; // מנהל מועבר לאדמין
                         } else {
-                            window.location.href = "dashboard.html"; // משתמש רגיל מועבר לאזור אישי
+                            window.location.href = "../dashboard/dashboard.html"; // משתמש רגיל מועבר לאזור אישי
                         }
                     }, 500);
                     return false;

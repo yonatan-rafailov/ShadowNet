@@ -196,7 +196,7 @@ public class DatabaseHelper
     }
 
     // =========================================================================
-    // 7. שמירת קוד אימות חדש עם תוקף ל-10 דקות
+    // 7. שמירת קוד אימות חדש עם תוקף ל-5 דקות
     // =========================================================================
     public void SaveVerificationCode(string email, string code, string purpose)
     {
@@ -217,9 +217,9 @@ public class DatabaseHelper
             cancelCmd.ExecuteNonQuery();
         }
 
-        // הכנסת הקוד החדש עם תוקף מדויק ל-10 דקות מהרגע הנוכחי
+        // הכנסת הקוד החדש עם תוקף מדויק ל-5 דקות מהרגע הנוכחי
         string insertSql = @"INSERT INTO verification_codes (email, code, purpose, expires_at) 
-                             VALUES (@email, @code, @purpose, CURRENT_TIMESTAMP + INTERVAL '10 minutes')";
+                             VALUES (@email, @code, @purpose, CURRENT_TIMESTAMP + INTERVAL '5 minutes')";
         using (var insertCmd = new NpgsqlCommand(insertSql, conn))
         {
             // העברת האימייל
@@ -369,6 +369,30 @@ public class DatabaseHelper
         cmd.Parameters.AddWithValue("@id", id);
         // החזרת האימייל או ריק אם לא נמצא
         return cmd.ExecuteScalar()?.ToString();
+    }
+
+    // =========================================================================
+    // 10ב. עדכון שם מלא ושם משתמש ממסך הניהול
+    // =========================================================================
+    public bool UpdateUserNames(int id, string fullName, string username)
+    {
+        // פתיחת חיבור למסד הנתונים
+        using var conn = GetConnection();
+        // פתיחת החיבור
+        conn.Open();
+
+        // שאילתה פרמטרית לעדכון השם המלא והכינוי לפי מזהה
+        string sql = "UPDATE users SET full_name = @fullName, username = @username WHERE id = @id";
+        // יצירת פקודת העדכון
+        using var cmd = new NpgsqlCommand(sql, conn);
+        // העברת השם המלא כפרמטר בטוח
+        cmd.Parameters.AddWithValue("@fullName", fullName);
+        // העברת שם המשתמש כפרמטר בטוח
+        cmd.Parameters.AddWithValue("@username", username);
+        // העברת מזהה המשתמש
+        cmd.Parameters.AddWithValue("@id", id);
+        // החזרת אמת אם עודכנה שורה אחת בדיוק
+        return cmd.ExecuteNonQuery() == 1;
     }
 
     // =========================================================================

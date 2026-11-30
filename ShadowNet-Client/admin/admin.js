@@ -1,189 +1,210 @@
-/**
- * ShadowNet - פאנל ניהול אדמין (Admin Console)
- * קובץ לניהול תצוגת משתמשים, בדיקת הרשאות מנהל, ומחיקת משתמשים
- */
+// כתובת שרת המערכת בזמן אמת
+const API_BASE = (window.location.port === '5000' || window.location.port === '7000') ? window.location.origin : 'http://localhost:5000';
 
-// כתובת שרת ה-API של ShadowNet (פורט 5000)
-const API_BASE = (window.location.port === '5000') ? window.location.origin : 'http://localhost:5000';
-
-let allUsers = []; // מערך לשמירת רשימת המשתמשים שהתקבלה מהשרת
+// מערך לשמירת רשימת המשתמשים שהגיעה מהשרת
+let allUsers = [];
 
 // פונקציית עזר לניקוי תווים מסוכנים למניעת התקפות XSS
 function escapeHtml(text) {
     // יצירת אלמנט זמני לקידוד בטוח
     const div = document.createElement('div');
-    // השמת הטקסט כטקסט פשוט ולא כקוד HTML
+    // השמת הטקסט כטקסט פשוט ולא כקוד
     div.textContent = String(text ?? '');
-    // החזרת המחרוזת המקודדת והבטוחה
+    // החזרת המחרוזת המקודדת
     return div.innerHTML;
 }
 
 // בדיקת הרשאת מנהל מול השרת בעת טעינת העמוד
 async function checkAdminAccessAndLoadProfile() {
     try {
-        // אימות זהות והרשאת מנהל מול השרת עם העוגייה המאובטחת
+        // שליחת בקשה לשרת לאימות זהות והרשאת מנהל מהעוגייה
         const res = await fetch(`${API_BASE}/api/auth/me`, { credentials: 'include' });
         // אם המשתמש אינו מחובר מעבירים לדף הכניסה
         if (!res.ok) {
-            window.location.href = "../login.html";
+            // מעבר לדף התחברות
+            window.location.href = '../login/login.html';
+            // החזרת שקר
             return false;
         }
 
-        // קריאת נתוני האימות מהשרת
+        // פענוח תשובת השרת
         const data = await res.json();
-        // בדיקה שהשרת מאשר שהמשתמש הוא המנהל המורשה
+        // בדיקה שהמשתמש מחובר והוא המנהל המורשה
         if (!data.authenticated || !data.isAdmin) {
-            // הודעת חסימה למשתמש שאינו מנהל
-            alert('Access Denied. The admin panel is restricted to the authorized admin only.');
-            // העברה לדף הצאט הרגיל
-            window.location.href = "../dashboard.html";
+            // הודעת חסימה למשתמש רגיל
+            alert('Access Denied. Admin only.');
+            // מעבר לדף הצאט הרגיל
+            window.location.href = '../dashboard/dashboard.html';
+            // החזרת שקר
             return false;
         }
 
-        // עדכון פרטי המנהל בסרגל הצד
-        const nameEl = document.getElementById("adminFullName");
-        // אלמנט תצוגת האימייל
-        const emailEl = document.getElementById("adminEmailDisplay");
-        // אלמנט תצוגת האות באוואטר
-        const avatarEl = document.getElementById("adminAvatar");
-
+        // שליפת אלמנט שם המנהל
+        const nameEl = document.getElementById('adminFullName');
+        // שליפת אלמנט אימייל המנהל
+        const emailEl = document.getElementById('adminEmailDisplay');
+        // שליפת אלמנט האות באוואטר
+        const avatarEl = document.getElementById('adminAvatar');
         // קביעת שם תצוגה נקי
-        const displayName = data.fullName || data.username || "Admin";
-        // הצגת השם בצורה בטוחה
+        const displayName = data.fullName || data.username || 'Admin';
+
+        // הצגת השם בתפריט הצד
         if (nameEl) nameEl.innerText = displayName;
-        // הצגת האימייל בצורה בטוחה
-        if (emailEl) emailEl.innerText = data.email || "";
-        // הצגת האות הראשונה
+        // הצגת האימייל בתפריט הצד
+        if (emailEl) emailEl.innerText = data.email || '';
+        // הצגת האות הראשונה בעיגול
         if (avatarEl) avatarEl.innerText = displayName.charAt(0).toUpperCase();
         // החזרת אישור כניסה
         return true;
     } catch (e) {
-        // העברה לדף התחברות במקרה של תקלת זיהוי
-        window.location.href = "../login.html";
+        // מעבר לדף הכניסה במקרה של תקלת תקשורת
+        window.location.href = '../login/login.html';
+        // החזרת שקר
         return false;
     }
 }
 
-/**
- * 2. מעבר בין לשוניות בסרגל הצד (משתמשים / סטטוס שרת / יומן אבטחה)
- */
+// החלפת מסך בין טבלת המשתמשים לבין סטטוס השרת
 function switchView(viewName) {
-    const usersPanel = document.getElementById("view-users-panel"); // פאנל משתמשים
-    const securityPanel = document.getElementById("view-security-panel"); // פאנל יומן אבטחה
-    const statusPanel = document.getElementById("view-status-panel"); // פאנל סטטוס שרת ותשתיות תקשורת
-    const navUsers = document.getElementById("nav-users"); // כפתור משתמשים
-    const navSecurity = document.getElementById("nav-security"); // כפתור יומן אבטחה
-    const navStatus = document.getElementById("nav-status"); // כפתור סטטוס שרת
-    const viewTitle = document.getElementById("currentViewTitle"); // כותרת עליונה
+    // שליפת פאנל הטבלה
+    const usersPanel = document.getElementById('view-users-panel');
+    // שליפת פאנל הסטטוס
+    const statusPanel = document.getElementById('view-status-panel');
+    // שליפת כפתור תפריט משתמשים
+    const navUsers = document.getElementById('nav-users');
+    // שליפת כפתור תפריט סטטוס
+    const navStatus = document.getElementById('nav-status');
+    // שליפת אלמנט כותרת הדף העליונה
+    const titleEl = document.getElementById('currentViewTitle');
 
-    // איפוס תצוגת כל הפאנלים
+    // הסתרת שני המסכים לפני הצגת המסך הנבחר
     if (usersPanel) usersPanel.style.display = 'none';
-    if (securityPanel) securityPanel.style.display = 'none';
     if (statusPanel) statusPanel.style.display = 'none';
-
-    // איפוס הדגשת הכפתורים
+    // איפוס סימון הכפתור הפעיל בתפריט
     if (navUsers) navUsers.classList.remove('active');
-    if (navSecurity) navSecurity.classList.remove('active');
     if (navStatus) navStatus.classList.remove('active');
 
+    // אם נבחר מסך ניהול המשתמשים
     if (viewName === 'users') {
-        if (usersPanel) usersPanel.style.display = 'block'; // הצגת פאנל משתמשים
-        if (navUsers) navUsers.classList.add('active'); // סימון כפתור כפעיל
-        if (viewTitle) viewTitle.innerText = 'ברוך הבא yonatan rafailov'; // כותרת משתמשים
+        // הצגת פאנל הטבלה
+        if (usersPanel) usersPanel.style.display = 'block';
+        // סימון כפתור משתמשים כפעיל
+        if (navUsers) navUsers.classList.add('active');
+        // עדכון כותרת הדף
+        if (titleEl) titleEl.innerText = 'פאנל ניהול המשתמשים';
     } else if (viewName === 'status') {
-        if (statusPanel) statusPanel.style.display = 'block'; // הצגת פאנל סטטוס שרת
-        if (navStatus) navStatus.classList.add('active'); // סימון כפתור כפעיל
-        if (viewTitle) viewTitle.innerText = 'סטטוס שרת ותשתיות תקשורת (Socket)'; // כותרת סטטוס
-        checkSystemStatus(); // בדיקת מצב שרת עדכנית
-    } else if (viewName === 'security') {
-        if (securityPanel) securityPanel.style.display = 'block'; // הצגת יומן
-        if (navSecurity) navSecurity.classList.add('active'); // סימון כפתור כפעיל
-        if (viewTitle) viewTitle.innerText = 'יומן אבטחה, אימות והגנות (Security Audit)'; // כותרת יומן
-        initSecurityPanel(); // אתחול פאנל האבטחה, הצפנה ויומן האירועים
+        // הצגת פאנל הסטטוס
+        if (statusPanel) statusPanel.style.display = 'block';
+        // סימון כפתור סטטוס כפעיל
+        if (navStatus) navStatus.classList.add('active');
+        // עדכון כותרת הדף
+        if (titleEl) titleEl.innerText = 'סטטוס שרת ותשתיות תקשורת';
+        // בדיקת חיבור חיה של השרת והמסד
+        checkSystemStatus();
     }
 }
 
-/**
- * 3. עדכון מספרי הסטטיסטיקה בכרטיסים העליונים (KPIs)
- */
+// עדכון מספרי המשתמשים בכרטיסים העליונים
 function updateDashboardStats(users) {
-    const totalUsers = users.length; // כמות משתמשים כוללת
-    const onlineUsers = users.filter(u => u.is_online).length; // כמות מחוברים כעת
+    // ספירת סך כל המשתמשים
+    const total = users.length;
+    // ספירת המשתמשים שכבר התחברו או אומתו
+    const online = users.filter(u => u.is_online).length;
 
+    // שליפת אלמנט סך המשתמשים בכרטיס
     const totalEl = document.getElementById('totalUsersCount');
+    // שליפת אלמנט הפעילים בכרטיס
     const onlineEl = document.getElementById('onlineUsersCount');
-    const navPill = document.getElementById('navUsersCount');
+    // שליפת אלמנט הספירה בתפריט הצד
+    const navCountEl = document.getElementById('navUsersCount');
 
-    if (totalEl) totalEl.innerText = totalUsers; // עדכון סה"כ
-    if (onlineEl) onlineEl.innerText = onlineUsers; // עדכון מחוברים
-    if (navPill) navPill.innerText = totalUsers; // עדכון תגית מספר בסרגל
+    // עדכון המספרים במסך
+    if (totalEl) totalEl.innerText = total;
+    if (onlineEl) onlineEl.innerText = online;
+    if (navCountEl) navCountEl.innerText = total;
 }
 
-/**
- * 4. המרת מחרוזת תאריך לפורמט ישראלי נקי (DD/MM/YYYY HH:MM)
- */
+// עיצוב תאריך ושעה בצורה קריאה וברורה
 function formatDate(dateString) {
-    if (!dateString) return '—';
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return dateString; // אם התאריך כבר מעוצב
-    
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear();
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
+    // אם אין תאריך מחזירים מקף פשוט
+    if (!dateString) return '-';
+    // המרת המחרוזת לאובייקט תאריך
+    const d = new Date(dateString);
+    // אם התאריך אינו תקין מחזירים אותו כמו שהוא
+    if (isNaN(d.getTime())) return dateString;
 
+    // חילוץ יום עם שתי ספרות
+    const day = String(d.getDate()).padStart(2, '0');
+    // חילוץ חודש עם שתי ספרות
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    // חילוץ שנה מלאה
+    const year = d.getFullYear();
+    // חילוץ שעה
+    const hours = String(d.getHours()).padStart(2, '0');
+    // חילוץ דקות
+    const minutes = String(d.getMinutes()).padStart(2, '0');
+    // חיבור לפורמט אחיד ונקי
     return `${day}/${month}/${year} ${hours}:${minutes}`;
 }
 
-/**
- * 5. בנייה והצגה של שורות הטבלה לפי רשימת המשתמשים
- */
+// בנייה והצגה של שורות הטבלה לפי רשימת המשתמשים
 function renderUsers(users) {
-    const tableBody = document.getElementById('usersTableBody'); // גוף הטבלה
-    const shownCountEl = document.getElementById('shownUsersCount'); // מונה שורות מוצגות
+    // שליפת גוף הטבלה
+    const tableBody = document.getElementById('usersTableBody');
+    // שליפת מונה התוצאות
+    const shownCountEl = document.getElementById('shownUsersCount');
+    // יציאה אם הטבלה לא קיימת בדף
     if (!tableBody) return;
 
-    tableBody.innerHTML = ''; // ניקוי טבלה קודמת
-    if (shownCountEl) shownCountEl.innerText = users.length; // עדכון מונה
+    // ניקוי שורות קודמות
+    tableBody.innerHTML = '';
+    // עדכון כמות המשתמשים המוצגת
+    if (shownCountEl) shownCountEl.innerText = users.length;
 
-    // אם אין משתמשים להצגה
+    // אם אין משתמשים מציגים הודעה נקייה במרכז הטבלה
     if (!users || users.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 2.5rem;">לא נמצאו משתמשים במסד הנתונים ShadowNetDb</td></tr>`;
+        // שורת מידע ריקה
+        tableBody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 2.5rem;">לא נמצאו משתמשים להצגה</td></tr>';
+        // סיום הפונקציה
         return;
     }
 
-    // מעבר על כל משתמש ויצירת שורת HTML
+    // מעבר על כל משתמש ובניית השורה שלו
     users.forEach(user => {
+        // קביעת שם משתמש להצגה
         const displayUsername = user.username || (user.email ? user.email.split('@')[0] : 'user');
+        // קביעת שם מלא להצגה
         const displayFullName = user.full_name || displayUsername;
+        // חישוב האות הראשונה לאוואטר
         const firstLetter = displayUsername.charAt(0).toUpperCase();
-        
-        // תג סטטוס חיבור (Online / Offline)
-        const statusBadge = user.is_online ? 
-            `<span class="status-badge online"><span class="status-dot"></span>Online</span>` : 
-            `<span class="status-badge offline"><span class="status-dot"></span>Offline</span>`;
 
-        // תג אימות אימייל (Verified / Pending)
+        // הכנת תג מצב חיבור ירוק או אפור
+        const statusBadge = user.is_online
+            ? '<span class="status-badge online"><span class="status-dot"></span>Online</span>'
+            : '<span class="status-badge offline"><span class="status-dot"></span>Offline</span>';
+
+        // הכנת תג אימות אימייל
         const isVerified = user.is_verified !== false;
-        const verificationBadge = isVerified ?
-            `<span class="verified-badge"><i class="fa-solid fa-circle-check"></i> Verified</span>` :
-            `<span class="unverified-badge"><i class="fa-solid fa-clock"></i> Pending</span>`;
+        const verificationBadge = isVerified
+            ? '<span class="verified-badge"><i class="fa-solid fa-circle-check"></i> Verified</span>'
+            : '<span class="unverified-badge"><i class="fa-solid fa-clock"></i> Pending</span>';
 
-        const row = document.createElement('tr');
-        // ניקוי כל שדות המשתמש לפני הצגה בטבלה למניעת הזרקת קוד
+        // ניקוי כל נתוני המשתמש לפני הכנסה לטבלה למניעת XSS
         const safeId = escapeHtml(user.id);
         const safeFirstLetter = escapeHtml(firstLetter);
         const safeFullName = escapeHtml(displayFullName);
         const safeUsername = escapeHtml(displayUsername);
         const safeEmail = escapeHtml(user.email);
-        const safeHash = escapeHtml(user.password_hash || user.passwordHash || 'Protected');
+        const safeEnc = escapeHtml(user.password_hash || user.passwordHash || 'Protected');
         const safeLastLogin = escapeHtml(formatDate(user.last_login || user.lastLogin));
         const safeCreatedAt = escapeHtml(formatDate(user.created_at || user.createdAt));
 
-        row.innerHTML = ` 
+        // יצירת שורה חדשה בטבלה
+        const row = document.createElement('tr');
+        // מילוי תאי השורה בנתונים הנקיים
+        row.innerHTML = `
             <td style="font-weight: 700; color: var(--text-secondary);">${safeId}</td>
-            <td> 
+            <td>
                 <div class="user-cell">
                     <div class="avatar-circle">${safeFirstLetter}</div>
                     <div class="user-info-text">
@@ -191,477 +212,314 @@ function renderUsers(users) {
                         <span class="user-username">@${safeUsername}</span>
                     </div>
                 </div>
-            </td> 
+            </td>
             <td style="font-weight: 600; color: var(--text-primary);">${safeEmail}</td>
             <td>${verificationBadge}</td>
             <td>${statusBadge}</td>
-            <td><code class="hash-code" title="${safeHash}">${safeHash}</code></td>
+            <td><code class="hash-code" title="${safeEnc}">${safeEnc}</code></td>
             <td style="color: var(--text-secondary); font-size: 0.85rem;" title="${safeLastLogin}">${safeCreatedAt}</td>
-            <td style="text-align: center;"> 
-                <button class="btn-delete" onclick="deleteUser(${Number(user.id)})" title="מחק משתמש ממסד הנתונים">
-                    <i class="fa-solid fa-trash-can"></i>
-                </button> 
-            </td> 
-        `;
-        tableBody.appendChild(row); // הוספת השורה לטבלה
-    });
-
-    updateDashboardStats(allUsers); // עדכון הסטטיסטיקות
-}
-
-/**
- * 6. שליפת המשתמשים מ-PostgreSQL דרך שרת ה-API של ShadowNet
- */
-async function fetchUsers() {
-    const tableBody = document.getElementById('usersTableBody');
-    const refreshIco = document.getElementById('refreshIcon');
-    if (refreshIco) refreshIco.classList.add('fa-spin'); // סיבוב אייקון הרענון
-
-    if (tableBody && allUsers.length === 0) {
-        tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 2.5rem;"><i class="fa-solid fa-spinner fa-spin"></i> טוען נתונים ממסד הנתונים ShadowNet...</td></tr>`;
-    }
-
-    try {
-        // שליחת בקשה מאומתת עם עוגיית המנהל
-        const response = await fetch(`${API_BASE}/api/users`, { credentials: 'include' });
-        if (response.status === 401 || response.status === 403) {
-            // הפניה לכניסה אם ההרשאה פגה
-            window.location.href = "../login.html";
-            return;
-        }
-        if (!response.ok) {
-            throw new Error(`שגיאת שרת ${response.status}`);
-        }
-        const data = await response.json(); // פענוח רשימת המשתמשים
-        allUsers = Array.isArray(data) ? data : (data.value || []); // שמירה במערך הגלובלי
-        renderUsers(allUsers); // הצגה בטבלה
-    } catch (err) {
-        console.error("Error fetching users:", err);
-        if (tableBody) {
-            // הצגת הודעת שגיאה בטוחה לאחר סינון תווים
-            tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #ef4444; padding: 2.5rem;"><i class="fa-solid fa-triangle-exclamation"></i> שגיאה בטעינת נתונים ${escapeHtml(err.message)}</td></tr>`;
-        }
-    } finally {
-        if (refreshIco) refreshIco.classList.remove('fa-spin'); // עצירת סיבוב האייקון
-    }
-}
-
-/**
- * 7. חיפוש וסינון משתמשים בזמן אמת בתיבת החיפוש
- */
-function setupSearch() {
-    const searchInput = document.getElementById('userSearch');
-    if (!searchInput) return;
-
-    searchInput.addEventListener('input', function(e) {
-        const term = e.target.value.toLowerCase().trim(); // מונח החיפוש
-        if (!term) {
-            renderUsers(allUsers); // הצגת כולם אם התיבה ריקה
-            return;
-        }
-        // סינון לפי שם, אימייל, שם משתמש או מזהה
-        const filtered = allUsers.filter(user => {
-            const username = (user.username || '').toLowerCase();
-            const email = (user.email || '').toLowerCase();
-            const fullName = (user.full_name || '').toLowerCase();
-            const id = (user.id || '').toString();
-            return username.includes(term) || email.includes(term) || fullName.includes(term) || id.includes(term);
-        });
-        renderUsers(filtered); // הצגת התוצאות המסוננות
-    });
-}
-
-/**
- * 8. מחיקת משתמש ממסד הנתונים
- */
-async function deleteUser(userId) {
-    if (!confirm(`האם אתה בטוח שברצונך למחוק את משתמש #${userId} ממסד הנתונים של ShadowNet?`)) {
-        return;
-    }
-
-    try {
-        // שליחת בקשת מחיקה מאומתת עם עוגיית המנהל
-        const response = await fetch(`${API_BASE}/api/users/${userId}`, {
-            method: 'DELETE',
-            credentials: 'include'
-        });
-        const data = await response.json();
-        if (response.ok && data.success) {
-            fetchUsers(); // רענון הטבלה לאחר מחיקה
-        } else {
-            alert('שגיאה במחיקת המשתמש: ' + (data.message || 'שגיאה כללית'));
-        }
-    } catch (err) {
-        alert('שגיאת תקשורת עם שרת ShadowNet: ' + err.message);
-    }
-}
-
-/**
- * 9. בדיקת סטטוס שרת (Socket) ומסד נתונים בזמן אמת
- */
-async function checkSystemStatus() {
-    const socketStatusDisplay = document.getElementById("socketStatusDisplay");
-    const dbStatusDisplay = document.getElementById("dbStatusDisplay");
-
-    try {
-        const response = await fetch(`${API_BASE}/api/health`, { method: 'GET' });
-        if (response.ok) {
-            // השרת ומסד הנתונים מחוברים ותקינים
-            if (socketStatusDisplay) {
-                socketStatusDisplay.innerHTML = '<span class="status-dot-circle green"></span> מחובר ותקין';
-            }
-            if (dbStatusDisplay) {
-                dbStatusDisplay.innerHTML = '<span class="status-dot-circle green"></span> מחובר ותקין';
-            }
-        } else {
-            throw new Error("Server response not ok");
-        }
-    } catch (err) {
-        // במקרה של חוסר תקשורת או שרת לא מופעל
-        if (socketStatusDisplay) {
-            socketStatusDisplay.innerHTML = '<span class="status-dot-circle red"></span> השרת מנותק';
-        }
-        if (dbStatusDisplay) {
-            dbStatusDisplay.innerHTML = '<span class="status-dot-circle red"></span> מנותק';
-        }
-    }
-}
-
-// =============================================================================
-// מודול אבטחה, הצפנה ויומן ביקורת בזמן אמת (Security & Audit Module)
-// =============================================================================
-
-/**
- * מפתח שמירת יומן אירועי האבטחה ב-SessionStorage (מאובטח ומתנקה בסיום הסשן)
- */
-const AUDIT_STORAGE_KEY = "shadownet_audit_logs_v1";
-
-/**
- * רשימת אירועי ברירת מחדל מציאותיים ליומן האבטחה
- */
-function getDefaultAuditLogs() {
-    const now = new Date();
-    const formatTimeOffset = (minutesAgo) => {
-        const d = new Date(now.getTime() - minutesAgo * 60000);
-        const day = String(d.getDate()).padStart(2, '0');
-        const month = String(d.getMonth() + 1).padStart(2, '0');
-        const year = d.getFullYear();
-        const hours = String(d.getHours()).padStart(2, '0');
-        const mins = String(d.getMinutes()).padStart(2, '0');
-        const secs = String(d.getSeconds()).padStart(2, '0');
-        return `${day}/${month}/${year} ${hours}:${mins}:${secs}`;
-    };
-
-    return [
-        {
-            time: formatTimeOffset(1),
-            type: "אימות מנהל מערכת",
-            color: "blue",
-            target: "28yonatan@gmail.com",
-            channel: "Web REST :5000",
-            details: "כניסת אדמין מאומתת - הרשאות מלאות נפתחו",
-            status: "VERIFIED"
-        },
-        {
-            time: formatTimeOffset(4),
-            type: "חיבור Socket טקטי",
-            color: "cyan",
-            target: "TacticalSocketDemo",
-            channel: "TCP Socket :5057",
-            details: "לחיצת יד TCP (Handshake) הושלמה בהצלחה",
-            status: "SUCCESS"
-        },
-        {
-            time: formatTimeOffset(8),
-            type: "אתחול מסד נתונים",
-            color: "green",
-            target: "PostgreSQL Database",
-            channel: "TCP Port :5432",
-            details: "אימות טבלאות users ו-verification_codes",
-            status: "CONNECTED"
-        },
-        {
-            time: formatTimeOffset(15),
-            type: "שירות שליחת אימיילים",
-            color: "purple",
-            target: "shadownet.security@gmail.com",
-            channel: "SMTP TLS :587",
-            details: "שירות מוכן לשליחת קודי OTP מאובטחים",
-            status: "READY"
-        }
-    ];
-}
-
-/**
- * חישוב SHA-256 Digest באמצעות Web Crypto API המובנה בדפדפן
- */
-async function calculateSha256(str) {
-    if (!str) return '';
-    const buffer = new TextEncoder().encode(str);
-    const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
-    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-/**
- * הפעלת בדיקת הצפנה בזמן אמת ועדכון התצוגה
- */
-async function runLiveCryptoHash() {
-    const input = document.getElementById("cryptoInput");
-    const display = document.getElementById("cryptoHashDisplay");
-    if (!display) return;
-
-    const textToHash = input ? input.value : "";
-    if (!textToHash) {
-        display.innerText = "הקלד טקסט כדי לראות את ה-Hash...";
-        return;
-    }
-
-    try {
-        const hash = await calculateSha256(textToHash);
-        display.innerText = hash;
-    } catch (e) {
-        display.innerText = "שגיאה בחישוב ההצפנה: " + e.message;
-    }
-}
-
-/**
- * העתקת ה-Hash ללוח עם פידבק ויזואלי
- */
-async function copyCryptoHash() {
-    const display = document.getElementById("cryptoHashDisplay");
-    const icon = document.getElementById("copyHashIcon");
-    const text = document.getElementById("copyHashText");
-    if (!display) return;
-
-    const hashValue = display.innerText.trim();
-    if (!hashValue || hashValue.startsWith("...") || hashValue.startsWith("הקלד")) return;
-
-    try {
-        await navigator.clipboard.writeText(hashValue);
-        if (icon) icon.className = "fa-solid fa-check";
-        if (text) text.innerText = "הועתק!";
-        setTimeout(() => {
-            if (icon) icon.className = "fa-regular fa-copy";
-            if (text) text.innerText = "העתק Hash";
-        }, 2000);
-    } catch (e) {
-        alert("ה-Hash הועתק: " + hashValue);
-    }
-}
-
-/**
- * שליפת רשימת אירועי האבטחה מה-SessionStorage
- */
-function getAuditLogs() {
-    try {
-        const saved = sessionStorage.getItem(AUDIT_STORAGE_KEY);
-        if (saved) {
-            const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-    } catch (e) {
-        console.error("Error reading audit logs:", e);
-    }
-    return getDefaultAuditLogs();
-}
-
-/**
- * שמירת רשימת אירועים ל-SessionStorage
- */
-function saveAuditLogs(logs) {
-    try {
-        sessionStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(logs));
-    } catch (e) {
-        console.error("Error saving audit logs:", e);
-    }
-}
-
-/**
- * הוספת אירוע אבטחה חדש בראש הרשימה
- */
-function addAuditLogEntry(entry) {
-    const logs = getAuditLogs();
-    logs.unshift(entry); // הוספה לראש הרשימה
-    if (logs.length > 50) logs.pop(); // הגבלה ל-50 אירועים
-    saveAuditLogs(logs);
-    renderAuditLogs();
-}
-
-/**
- * רינדור טבלת אירועי האבטחה
- */
-function renderAuditLogs() {
-    const tbody = document.getElementById("auditLogsTableBody");
-    if (!tbody) return;
-
-    const logs = getAuditLogs();
-    tbody.innerHTML = '';
-
-    if (logs.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-secondary); padding: 2rem;">אין אירועי אבטחה ביומן</td></tr>`;
-        return;
-    }
-
-    logs.forEach(log => {
-        const tr = document.createElement("tr");
-        const colorClass = log.color || "blue";
-
-        // ניקוי שדות היומן למניעת הזרקת קוד
-        tr.innerHTML = `
-            <td style="font-size: 0.82rem; color: var(--text-secondary); font-family: var(--font-latin), monospace;">${escapeHtml(log.time)}</td>
-            <td><span class="audit-event-tag ${escapeHtml(colorClass)}">${escapeHtml(log.type)}</span></td>
-            <td style="font-weight: 600; color: var(--text-primary); font-size: 0.88rem;" dir="ltr">${escapeHtml(log.target)}</td>
-            <td style="font-size: 0.85rem; font-family: monospace; color: var(--brand-blue); font-weight: 700;" dir="ltr">${escapeHtml(log.channel)}</td>
-            <td style="font-size: 0.85rem; color: var(--text-secondary);">${escapeHtml(log.details)}</td>
             <td style="text-align: center;">
-                <span class="sec-badge ok" style="padding: 0.2rem 0.55rem; font-size: 0.72rem;">
-                    <span class="status-dot-circle green"></span> ${escapeHtml(log.status)}
-                </span>
+                <div class="action-buttons-group">
+                    <button class="btn-edit" onclick="openEditModal(${Number(user.id)})" title="ערוך שם משתמש">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                    <button class="btn-delete" onclick="deleteUser(${Number(user.id)})" title="מחק משתמש">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
             </td>
         `;
-        tbody.appendChild(tr);
+        // הוספת השורה לגוף הטבלה
+        tableBody.appendChild(row);
+    });
+
+    // עדכון הכרטיסים העליונים לפי הרשימה
+    updateDashboardStats(allUsers);
+}
+
+// שליפת רשימת המשתמשים מהשרת עם העוגייה המאובטחת
+async function fetchUsers() {
+    // שליפת גוף הטבלה
+    const tableBody = document.getElementById('usersTableBody');
+    // שליפת אייקון הרענון
+    const refreshIco = document.getElementById('refreshIcon');
+    // הפעלת סיבוב האייקון בזמן טעינה
+    if (refreshIco) refreshIco.classList.add('fa-spin');
+
+    // הצגת הודעת טעינה אם עדיין אין נתונים
+    if (tableBody && allUsers.length === 0) {
+        // שורת טעינה זמנית
+        tableBody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 2.5rem;"><i class="fa-solid fa-spinner fa-spin"></i> טוען נתונים מהשרת...</td></tr>';
+    }
+
+    try {
+        // שליחת בקשה מאומתת לשרת בלי שמירה במטמון הדפדפן
+        const response = await fetch(`${API_BASE}/api/users`, { credentials: 'include', cache: 'no-store' });
+        // אם אין הרשאה מחזירים לדף הכניסה
+        if (response.status === 401 || response.status === 403) {
+            // מעבר לדף התחברות
+            window.location.href = '../login/login.html';
+            // עצירה
+            return;
+        }
+        // זריקת שגיאה אם השרת לא החזיר תשובה תקינה
+        if (!response.ok) {
+            // יצירת שגיאה עם קוד המצב
+            throw new Error(`שגיאת שרת ${response.status}`);
+        }
+
+        // פענוח רשימת המשתמשים
+        const data = await response.json();
+        // שמירת המערך בזיכרון
+        allUsers = Array.isArray(data) ? data : (data.value || []);
+        // הצגת המשתמשים בטבלה
+        renderUsers(allUsers);
+    } catch (err) {
+        // הצגת הודעת שגיאה נקייה בטבלה במקרה של תקלה
+        if (tableBody) {
+            // שימוש בניקוי טקסט למניעת הזרקת קוד
+            tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #ef4444; padding: 2.5rem;">שגיאה בטעינת נתונים ${escapeHtml(err.message)}</td></tr>`;
+        }
+    } finally {
+        // עצירת סיבוב האייקון בסיום
+        if (refreshIco) refreshIco.classList.remove('fa-spin');
+    }
+}
+
+// חיבור תיבת החיפוש לסינון מיידי של המשתמשים
+function setupSearch() {
+    // שליפת תיבת החיפוש
+    const searchInput = document.getElementById('userSearch');
+    // יציאה אם לא קיימת
+    if (!searchInput) return;
+
+    // האזנה לכל הקלדה בתיבה
+    searchInput.addEventListener('input', function (e) {
+        // ניקוי מונח החיפוש
+        const term = e.target.value.toLowerCase().trim();
+        // אם התיבה ריקה מציגים את כל המשתמשים
+        if (!term) {
+            // רינדור מלא
+            renderUsers(allUsers);
+            // יציאה
+            return;
+        }
+
+        // סינון לפי שם מלא אימייל כינוי או מזהה
+        const filtered = allUsers.filter(user => {
+            // שם משתמש באותיות קטנות
+            const username = (user.username || '').toLowerCase();
+            // אימייל באותיות קטנות
+            const email = (user.email || '').toLowerCase();
+            // שם מלא באותיות קטנות
+            const fullName = (user.full_name || '').toLowerCase();
+            // מזהה כטקסט
+            const id = (user.id || '').toString();
+            // בדיקה אם אחד מהשדות מכיל את החיפוש
+            return username.includes(term) || email.includes(term) || fullName.includes(term) || id.includes(term);
+        });
+
+        // הצגת התוצאות המסוננות בלבד
+        renderUsers(filtered);
     });
 }
 
-/**
- * יצירת אירוע אבטחה מתוך כלי בדיקת ה-SHA-256
- */
-async function generateAndLogAuditTest() {
-    const input = document.getElementById("cryptoInput");
-    const val = input ? input.value.trim() : "";
-    if (!val) {
-        alert("נא להקליד טקסט או סיסמה בתיבת הבדיקה");
+// מחיקת משתמש ממסד הנתונים לאחר אישור מנהל
+async function deleteUser(userId) {
+    // בקשת אישור פשוטה מהמנהל לפני מחיקה
+    if (!confirm(`האם אתה בטוח שברצונך למחוק את משתמש #${userId} מהמערכת`)) {
+        // ביטול אם המנהל התחרט
         return;
     }
 
-    const hash = await calculateSha256(val);
-    const shortHash = hash.substring(0, 16) + '...';
-
-    const now = new Date();
-    const day = String(now.getDate()).padStart(2, '0');
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const year = now.getFullYear();
-    const hours = String(now.getHours()).padStart(2, '0');
-    const mins = String(now.getMinutes()).padStart(2, '0');
-    const secs = String(now.getSeconds()).padStart(2, '0');
-    const timeStr = `${day}/${month}/${year} ${hours}:${mins}:${secs}`;
-
-    addAuditLogEntry({
-        time: timeStr,
-        type: "הצפנת SHA-256",
-        color: "purple",
-        target: `Hash (${shortHash})`,
-        channel: "Web Crypto API",
-        details: `אימות הצפנה חד-כיוונית עבור מחרוזת: "${val.length > 10 ? val.substring(0, 10) + '...' : val}"`,
-        status: "VERIFIED"
-    });
-
-    alert("אירוע ההצפנה נרשם בהצלחה ביומן האבטחה!");
-}
-
-/**
- * שליחת בדיקת פינג לשרת והוספת אירוע אבטחה ליומן בזמן אמת
- */
-async function runServerSecurityPing() {
-    const start = performance.now();
     try {
-        const res = await fetch(`${API_BASE}/api/health`);
-        const duration = Math.round(performance.now() - start);
-
-        const now = new Date();
-        const day = String(now.getDate()).padStart(2, '0');
-        const month = String(now.getMonth() + 1).padStart(2, '0');
-        const year = now.getFullYear();
-        const hours = String(now.getHours()).padStart(2, '0');
-        const mins = String(now.getMinutes()).padStart(2, '0');
-        const secs = String(now.getSeconds()).padStart(2, '0');
-        const timeStr = `${day}/${month}/${year} ${hours}:${mins}:${secs}`;
-
-        if (res.ok) {
-            addAuditLogEntry({
-                time: timeStr,
-                type: "בדיקת פינג לשרת",
-                color: "green",
-                target: "ShadowNet Backend API",
-                channel: "HTTP REST :5000",
-                details: `שרת פעיל ומגיב במהירות (${duration}ms latency)`,
-                status: "200 OK"
-            });
-        } else {
-            addAuditLogEntry({
-                time: timeStr,
-                type: "בדיקת פינג לשרת",
-                color: "orange",
-                target: "ShadowNet Backend API",
-                channel: "HTTP REST :5000",
-                details: `שרת החזיר סטטוס שגיאה ${res.status}`,
-                status: "WARNING"
-            });
-        }
-    } catch (e) {
-        const now = new Date();
-        const timeStr = now.toLocaleTimeString('he-IL');
-        addAuditLogEntry({
-            time: timeStr,
-            type: "בדיקת פינג לשרת",
-            color: "orange",
-            target: "ShadowNet Server",
-            channel: "Connection Error",
-            details: `השרת אינו זמין כרגע (${e.message})`,
-            status: "OFFLINE"
+        // שליחת בקשת מחיקה מאומתת לשרת
+        const response = await fetch(`${API_BASE}/api/users/${userId}`, {
+            // שיטת מחיקה
+            method: 'DELETE',
+            // צירוף עוגיית המנהל
+            credentials: 'include'
         });
+
+        // קריאת תשובת השרת
+        const data = await response.json();
+        // אם המחיקה הצליחה מרעננים את הטבלה
+        if (response.ok && data.success) {
+            // טעינה מחדש של הרשימה
+            fetchUsers();
+        } else {
+            // הצגת סיבת השגיאה
+            alert(data.message || 'שגיאה במחיקת המשתמש');
+        }
+    } catch (err) {
+        // הצגת הודעה במקרה של תקלת תקשורת
+        alert('שגיאת תקשורת מול השרת');
     }
 }
 
-/**
- * רענון יומן האבטחה
- */
-function refreshAuditLogs() {
-    renderAuditLogs();
-}
+// בדיקת תקינות השרת ומסד הנתונים בזמן אמת
+async function checkSystemStatus() {
+    // שליפת אלמנט מצב השרת
+    const socketStatusDisplay = document.getElementById('socketStatusDisplay');
+    // שליפת אלמנט מצב מסד הנתונים
+    const dbStatusDisplay = document.getElementById('dbStatusDisplay');
+    // שליפת כרטיס הסטטוס העליון
+    const kpiDbStatus = document.getElementById('kpiDbStatus');
 
-/**
- * איפוס יומן האבטחה לרשומות ברירת מחדל
- */
-function clearAuditLogs() {
-    if (confirm("האם לאפס את יומן אירועי האבטחה לרשומות המערכת המקוריות?")) {
-        sessionStorage.removeItem(AUDIT_STORAGE_KEY);
-        renderAuditLogs();
+    try {
+        // פנייה לנקודת הבדיקה של השרת
+        const response = await fetch(`${API_BASE}/api/health`);
+        // אם השרת ענה בתקינות
+        if (response.ok) {
+            // סימון ירוק לשרת
+            if (socketStatusDisplay) socketStatusDisplay.innerHTML = '<span class="status-dot-circle green"></span> מחובר ותקין';
+            // סימון ירוק למסד
+            if (dbStatusDisplay) dbStatusDisplay.innerHTML = '<span class="status-dot-circle green"></span> מחובר ותקין';
+            // עדכון הכרטיס העליון
+            if (kpiDbStatus) kpiDbStatus.innerText = 'PostgreSQL מחובר';
+        } else {
+            // זריקת שגיאה אם התשובה לא תקינה
+            throw new Error('Offline');
+        }
+    } catch (err) {
+        // סימון אדום אם השרת מנותק
+        if (socketStatusDisplay) socketStatusDisplay.innerHTML = '<span class="status-dot-circle red"></span> השרת מנותק';
+        // סימון אדום למסד
+        if (dbStatusDisplay) dbStatusDisplay.innerHTML = '<span class="status-dot-circle red"></span> מנותק';
+        // עדכון הכרטיס העליון
+        if (kpiDbStatus) kpiDbStatus.innerText = 'מנותק';
     }
-}
-
-/**
- * אתחול ראשוני של פאנל האבטחה
- */
-function initSecurityPanel() {
-    runLiveCryptoHash();
-    renderAuditLogs();
 }
 
 // התנתקות מסודרת מפאנל הניהול ומחיקת העוגייה בשרת
 async function handleLogout() {
     try {
-        // שליחת בקשת התנתקות לשרת למחיקת העוגייה המאובטחת
+        // בקשת התנתקות לשרת למחיקת העוגייה
         await fetch(`${API_BASE}/api/auth/logout`, { method: 'POST', credentials: 'include' });
     } catch (e) {
-        // המשך התנתקות מקומית גם אם השרת לא זמין
+        // המשך ניקוי גם אם השרת לא הגיב
     }
+
     // ניקוי זיכרון הסשן בדפדפן
     sessionStorage.clear();
-    // חזרה לדף ההתחברות
-    window.location.href = "../login.html";
+    // מעבר חזרה לדף הכניסה
+    window.location.href = '../login/login.html';
 }
 
-// הפעלה מאומתת בעת טעינת הדף
+// הצגת הודעת חיווי צפה וקצרה למנהל
+function showToast(message) {
+    // שליפת אלמנט ההודעה הצפה
+    const toast = document.getElementById('adminToast');
+    // יציאה אם האלמנט לא קיים
+    if (!toast) return;
+
+    // הצבת הטקסט הנקי בהודעה
+    toast.innerText = message;
+    // הצגת ההודעה על המסך
+    toast.style.display = 'block';
+    // הסתרת ההודעה אוטומטית אחרי שתי שניות וחצי
+    setTimeout(() => {
+        // הסתרה נקייה
+        toast.style.display = 'none';
+    }, 2500);
+}
+
+// רענון מלא של הטבלה ושל סטטוס השרת בלחיצת כפתור
+async function refreshAllData() {
+    // שליפת רשימת המשתמשים העדכנית מהמסד
+    await fetchUsers();
+    // בדיקה מחודשת של חיבור השרת ומסד הנתונים
+    await checkSystemStatus();
+    // הצגת הודעת אישור שהרענון הושלם
+    showToast('הנתונים רועננו בהצלחה');
+}
+
+// פתיחת חלון עריכת שם מלא וכינוי עבור משתמש מסוים
+function openEditModal(userId) {
+    // איתור המשתמש הנבחר מתוך המערך השמור
+    const user = allUsers.find(u => Number(u.id) === Number(userId));
+    // יציאה אם המשתמש לא נמצא
+    if (!user) return;
+
+    // מילוי מזהה המשתמש בשדה הנסתר
+    document.getElementById('editUserId').value = user.id;
+    // מילוי השם המלא הנוכחי בשדה העריכה
+    document.getElementById('editFullName').value = user.full_name || user.username || '';
+    // מילוי שם המשתמש הנוכחי בשדה העריכה
+    document.getElementById('editUsername').value = user.username || '';
+    // הצגת חלון העריכה באמצע המסך
+    document.getElementById('editUserModal').style.display = 'flex';
+}
+
+// סגירת חלון העריכה
+function closeEditModal() {
+    // הסתרת החלון הקופץ
+    document.getElementById('editUserModal').style.display = 'none';
+}
+
+// שמירת השמות החדשים מול השרת ומסד הנתונים
+async function saveEditedUser(event) {
+    // מניעת רענון של העמוד בעת שליחת הטופס
+    event.preventDefault();
+    // קריאת מזהה המשתמש מהשדה הנסתר
+    const userId = document.getElementById('editUserId').value;
+    // קריאת השם המלא החדש
+    const fullName = document.getElementById('editFullName').value.trim();
+    // קריאת הכינוי החדש
+    const username = document.getElementById('editUsername').value.trim();
+    // שליפת כפתור השמירה
+    const saveBtn = document.getElementById('saveEditBtn');
+
+    // נטרול כפתור השמירה בזמן הבקשה
+    if (saveBtn) saveBtn.disabled = true;
+
+    try {
+        // שליחת בקשת עדכון מאובטחת לשרת עם העוגייה
+        const response = await fetch(`${API_BASE}/api/users/${userId}`, {
+            // שיטת עדכון
+            method: 'PUT',
+            // צירוף עוגיית המנהל
+            credentials: 'include',
+            // הגדרת סוג תוכן JSON
+            headers: { 'Content-Type': 'application/json' },
+            // שליחת השם המלא והכינוי החדשים
+            body: JSON.stringify({ fullName: fullName, username: username })
+        });
+
+        // פענוח תשובת השרת
+        const data = await response.json();
+        // אם העדכון הצליח סוגרים את החלון ומרעננים טבלה
+        if (response.ok && data.success) {
+            // סגירת חלון העריכה
+            closeEditModal();
+            // טעינת הנתונים המעודכנים מהמסד
+            await fetchUsers();
+            // הצגת חיווי הצלחה
+            showToast('השם עודכן בהצלחה');
+        } else {
+            // הצגת שגיאה אם הקלט לא תקין
+            alert(data.message || 'שגיאה בעדכון השם');
+        }
+    } catch (err) {
+        // הודעה על תקלת תקשורת
+        alert('שגיאת תקשורת מול השרת');
+    } finally {
+        // החזרת כפתור השמירה לפעולה
+        if (saveBtn) saveBtn.disabled = false;
+    }
+}
+
+// הפעלה אוטומטית בטעינת העמוד
 document.addEventListener('DOMContentLoaded', async () => {
-    // המתנה לבדיקת הרשאה מלאה מול השרת
+    // אימות הרשאת מנהל מול השרת לפני טעינת נתונים
     const isAllowed = await checkAdminAccessAndLoadProfile();
-    // טעינת הנתונים רק אם השרת אישר שהמשתמש מנהל
+    // המשך רק אם השרת אישר שהמשתמש הוא המנהל
     if (isAllowed) {
+        // הפעלת תיבת החיפוש
         setupSearch();
+        // טעינת המשתמשים לטבלה
         fetchUsers();
+        // בדיקת מצב השרת
         checkSystemStatus();
-        initSecurityPanel();
     }
 });

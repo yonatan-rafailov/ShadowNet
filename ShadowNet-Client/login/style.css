@@ -302,22 +302,41 @@ body { /* עיצוב גוף המסמך הראשי */
     height: 15px; /* גובה */
 }
 
-.submit-btn { /* כפתור שליחת הטופס הראשי - עיצוב יוקרתי, חד וחלק */
-    width: 100%; /* רוחב מלא */
-    padding: 13px 20px; /* ריווח פנימי מדויק ונוח */
-    background: var(--logo-gradient); /* גרדיאנט כחול-ציאן יוקרתי תואם לוגו */
-    color: #ffffff; /* טקסט לבן חד */
-    border: none; /* ללא מסגרת כהה */
-    border-radius: 8px; /* פינות מודרניות חדות */
-    font-size: 14.5px; /* גודל פונט מאוזן */
-    font-weight: 700; /* עובי חצי מודגש מקצועי */
-    cursor: pointer; /* סמן יד */
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); /* אנימציה חלקה של תוכנה מקצועית */
-    box-shadow: var(--logo-shadow); /* הילת צל תואמת לוגו */
-    letter-spacing: 0.3px; /* מרווח אותיות נעים */
+/* כפתור שליחה ראשי עם הצבע המקורי של המערכת */
+.submit-btn {
+    /* רוחב מלא של הטופס */
+    width: 100%;
+    /* ריפוד פנימי נוח */
+    padding: 13px 20px;
+    /* החזרת הגרדיאנט הכחול המקורי של הלוגו */
+    background: var(--logo-gradient);
+    /* טקסט לבן חד */
+    color: #ffffff;
+    /* ללא מסגרת */
+    border: none;
+    /* פינות מעוגלות */
+    border-radius: 8px;
+    /* גודל גופן קריא */
+    font-size: 14.5px;
+    /* הדגשה מאוזנת */
+    font-weight: 700;
+    /* סמן לחיצה */
+    cursor: pointer;
+    /* מעבר חלק */
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    /* החזרת הצל המקורי התואם ללוגו */
+    box-shadow: var(--logo-shadow);
+    /* מרווח אותיות עדין */
+    letter-spacing: 0.3px;
 }
 
-.submit-btn:hover { /* מעבר עכבר על כפתור השליחה */
+/* מעבר עכבר על כפתור השליחה */
+.submit-btn:hover {
+    /* הבלטה עדינה במעבר עכבר */
+    transform: translateY(-1px);
+    /* העמקת הצל */
+    filter: brightness(1.04);
+}
     background: var(--logo-gradient-hover); /* גוון עמוק יותר בלחיצה/ריחוף */
     box-shadow: var(--logo-shadow-hover); /* צל מוגבר בריחוף */
     transform: translateY(-1px); /* הרמה מיקרוסקופית */
@@ -369,48 +388,78 @@ body { /* עיצוב גוף המסמך הראשי */
     text-align: center;
 }
 
-.otp-email-highlight { /* תגית קוד מעוצבת למייל הנמען */
-    font-family: 'JetBrains Mono', Consolas, monospace;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--logo-blue);
-    background: rgba(0, 114, 255, 0.08);
-    border: 1px solid rgba(0, 198, 255, 0.3);
+/* הדגשה נקייה ועדינה של כתובת האימייל שאליה נשלח הקוד */
+.otp-email-highlight {
+    /* גופן אחיד וברור */
+    font-family: 'Inter', -apple-system, sans-serif;
+    /* גודל גופן מאוזן */
+    font-size: 13px;
+    /* הדגשה נקייה */
+    font-weight: 600;
+    /* צבע טקסט כהה וברור */
+    color: #0f172a;
+    /* רקע אפרפר עדין */
+    background: #f1f5f9;
+    /* מסגרת דקה ועדינה */
+    border: 1px solid #e2e8f0;
+    /* ריפוד פנימי נעים */
     padding: 2px 8px;
-    border-radius: 5px;
+    /* פינות מעוגלות */
+    border-radius: 6px;
+    /* שבירת שורה במקרה של כתובת ארוכה */
     word-break: break-all;
+    /* תצוגה בשורה */
     display: inline-block;
+    /* מרווח קטן */
     margin-top: 2px;
 }
 
-.otp-timer-box { /* טיימר ספירה לאחור מעוצב ומאופק */
+/* תגית שעון תפוגה נקייה ומאוזנת */
+.otp-timer-box {
+    /* סידור האייקון והזמן בשורה */
     display: inline-flex;
+    /* יישור למרכז */
     align-items: center;
+    /* מירכוז אופקי */
     justify-content: center;
-    gap: 8px;
+    /* רווח בין האייקון לטקסט */
+    gap: 7px;
+    /* גודל גופן נעים */
     font-size: 12.5px;
-    font-weight: 600;
-    color: var(--logo-blue);
+    /* עובי בינוני */
+    font-weight: 500;
+    /* צבע אפור כהה רגוע */
+    color: #475569;
+    /* רקע בהיר עדין */
     background: #f8fafc;
+    /* מסגרת דקה */
     border: 1px solid #e2e8f0;
-    padding: 6px 16px;
+    /* ריפוד פנימי */
+    padding: 6px 14px;
+    /* צורת גלולה מעוגלת */
     border-radius: 999px;
-    margin: 6px auto 16px auto;
+    /* מרווח עליון ותחתון */
+    margin: 6px auto 18px auto;
+    /* כיוון משמאל לימין */
     direction: ltr;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
+/* אייקון שעון בתוך תגית הזמן */
 .otp-timer-box i {
+    /* גודל אייקון */
     font-size: 13px;
-    color: var(--logo-blue);
+    /* צבע אפור עדין */
+    color: #64748b;
 }
 
 .otp-timer-box #reset-otp-timer-countdown,
+.otp-timer-box #reg-otp-timer-countdown,
 .otp-timer-box #otp-timer-countdown {
     font-family: 'JetBrains Mono', Consolas, monospace;
     font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
+    color: #0f172a;
 }
 
 .otp-timer-box.timer-warning { /* התראה כשרק דקה נשארה */
@@ -441,32 +490,52 @@ body { /* עיצוב גוף המסמך הראשי */
     width: 100%;
 }
 
-.otp-box-digit { /* קוביית ספרה בודדת - חדה, טקטית ומאובטחת */
+/* קוביית ספרה בודדת נקייה ומאוזנת */
+.otp-box-digit {
+    /* רוחב הקובייה */
     width: 48px;
-    height: 56px;
-    font-size: 24px;
+    /* גובה הקובייה */
+    height: 54px;
+    /* גודל הספרה */
+    font-size: 22px;
+    /* עובי הספרה */
     font-weight: 700;
+    /* מירכוז הספרה */
     text-align: center;
+    /* גופן מונוספייס ברור */
     font-family: 'JetBrains Mono', Consolas, monospace;
+    /* מסגרת עדינה */
     border: 1.5px solid #cbd5e1;
-    border-radius: 8px;
+    /* פינות מעוגלות */
+    border-radius: 10px;
+    /* צבע ספרה כהה */
     color: #0f172a;
-    background-color: #ffffff;
+    /* רקע אפרפר עדין במנוחה */
+    background-color: #f8fafc;
+    /* ביטול מסגרת ברירת מחדל */
     outline: none;
-    transition: all 0.18s ease;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    /* מעבר חלק */
+    transition: all 0.16s ease;
 }
 
-.otp-box-digit:focus { /* פוקוס בקובייה */
-    border-color: var(--logo-blue);
+/* עיצוב בעת לחיצה על קוביית הספרה */
+.otp-box-digit:focus {
+    /* מסגרת כחולה חדה */
+    border-color: #0284c7;
+    /* רקע לבן נקי */
     background-color: #ffffff;
-    box-shadow: 0 0 0 3px rgba(0, 114, 255, 0.18), 0 2px 4px rgba(0, 114, 255, 0.08);
+    /* טבעת מיקוד עדינה */
+    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
 }
 
-.otp-box-digit.filled { /* קובייה מלאה במספר */
-    border-color: var(--logo-blue);
-    background-color: rgba(0, 114, 255, 0.06);
-    color: var(--logo-blue);
+/* עיצוב לקובייה שכבר הוזנה בה ספרה */
+.otp-box-digit.filled {
+    /* מסגרת מודגשת */
+    border-color: #0284c7;
+    /* רקע לבן נקי */
+    background-color: #ffffff;
+    /* צבע טקסט כהה וחד */
+    color: #0f172a;
 }
 
 .otp-box-digit:disabled {
@@ -559,40 +628,59 @@ body { /* עיצוב גוף המסמך הראשי */
 /* ========================================================================= */
 /* הודעות סטטוס והצלחה/שגיאה על רקע לבן */
 /* ========================================================================= */
-.status-msg { /* הודעת משוב מעוצבת בסגנון מערכות סייבר מקצועיות */
+/* הודעת סטטוס נקייה ומאוזנת ללא מסגרות עבות */
+.status-msg {
+    /* רוחב מלא עד תקרה */
     width: 100%;
+    /* רוחב מקסימלי */
     max-width: 380px;
-    margin-bottom: 18px;
-    padding: 12px 16px;
-    border-radius: 8px;
+    /* מרווח תחתון */
+    margin-bottom: 16px;
+    /* ריפוד פנימי */
+    padding: 11px 14px;
+    /* פינות מעוגלות */
+    border-radius: 10px;
+    /* גודל גופן */
     font-size: 13px;
-    font-weight: 600;
+    /* עובי גופן */
+    font-weight: 500;
+    /* גובה שורה */
     line-height: 1.5;
+    /* יישור לשמאל */
     text-align: left;
+    /* כיוון משמאל לימין */
     direction: ltr;
+    /* תמיכה בטקסט מעורב */
     unicode-bidi: plaintext;
+    /* שבירת מילים ארוכות */
     word-break: break-word;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-    animation: fadeInStatus 0.25s ease-out;
+    /* אנימציית כניסה עדינה */
+    animation: fadeInStatus 0.2s ease-out;
 }
 
 @keyframes fadeInStatus {
-    from { opacity: 0; transform: translateY(-5px); }
+    from { opacity: 0; transform: translateY(-4px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
-.status-error { /* עיצוב הודעת שגיאה מקצועית נקייה */
+/* הודעת שגיאה עדינה ונקייה */
+.status-error {
+    /* רקע ורדרד עדין */
     background-color: #fef2f2;
+    /* צבע טקסט אדום כהה */
     color: #991b1b;
+    /* מסגרת דקה אחידה */
     border: 1px solid #fecaca;
-    border-left: 4px solid #ef4444;
 }
 
-.status-success { /* עיצוב הודעת הצלחה נקייה ויוקרתית */
-    background-color: #f0fdf4;
-    color: #166534;
-    border: 1px solid #bbf7d0;
-    border-left: 4px solid #10b981;
+/* הודעת הצלחה עדינה ונקייה */
+.status-success {
+    /* רקע ירקרק עדין */
+    background-color: #ecfdf5;
+    /* צבע טקסט ירוק כהה */
+    color: #065f46;
+    /* מסגרת דקה אחידה */
+    border: 1px solid #a7f3d0;
 }
 
 /* הודעות שגיאה מתחת לשדות ועיצוב אימות */
@@ -686,3 +774,83 @@ body { /* עיצוב גוף המסמך הראשי */
         max-width: 100%; /* רוחב מלא במסך קטן */
     }
 } /* סיום התאמה רספונסיבית */
+
+/* שורת קישור קטנה ונקייה למדיניות הפרטיות בתחתית הטפסים */
+.legal-footer-note {
+    /* מרווח מעל הקישור */
+    margin-top: 18px;
+    /* מירכוז הטקסט */
+    text-align: center;
+    /* גודל גופן קטן ועדין */
+    font-size: 12.5px;
+    /* צבע אפור עדין */
+    color: #64748b;
+}
+
+/* עיצוב הקישור בתוך שורת מדיניות הפרטיות */
+.legal-footer-note a {
+    /* צבע כחול המותג */
+    color: #0284c7;
+    /* ללא קו תחתון */
+    text-decoration: none;
+    /* הדגשה קלה */
+    font-weight: 600;
+}
+
+/* קו תחתון במעבר עכבר על הקישור */
+.legal-footer-note a:hover {
+    /* הצגת קו תחתון */
+    text-decoration: underline;
+}
+
+/* אזור תיבת הסימון לאישור מדיניות הפרטיות בהרשמה */
+.privacy-agree-box {
+    /* מרווח מעל ומתחת */
+    margin: 4px 0 14px 0;
+    /* יישור לשמאל */
+    text-align: left;
+}
+
+/* תווית תיבת הסימון */
+.privacy-agree-label {
+    /* סידור התיבה והטקסט בשורה */
+    display: inline-flex;
+    /* יישור אנכי למרכז */
+    align-items: center;
+    /* רווח קטן בין התיבה לטקסט */
+    gap: 8px;
+    /* גודל גופן נעים */
+    font-size: 13px;
+    /* צבע טקסט אפור כהה */
+    color: #475569;
+    /* סמן לחיצה */
+    cursor: pointer;
+}
+
+/* תיבת הסימון עצמה */
+.privacy-agree-checkbox {
+    /* רוחב התיבה */
+    width: 16px;
+    /* גובה התיבה */
+    height: 16px;
+    /* צבע סימון תואם למערכת */
+    accent-color: #0284c7;
+    /* סמן לחיצה */
+    cursor: pointer;
+}
+
+/* קישור מדיניות הפרטיות ליד תיבת הסימון */
+.privacy-agree-label a {
+    /* צבע כחול המותג */
+    color: #0284c7;
+    /* הדגשה קלה */
+    font-weight: 600;
+    /* ללא קו תחתון */
+    text-decoration: none;
+}
+
+/* קו תחתון במעבר עכבר */
+.privacy-agree-label a:hover {
+    /* הצגת קו תחתון */
+    text-decoration: underline;
+}

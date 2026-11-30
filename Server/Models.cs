@@ -92,3 +92,13 @@ public class ResendRequest
     // מטרת הקוד: "register" או "reset"
     public string Purpose { get; set; } = "login";
 }
+
+// מודל לעדכון שם מלא וכינוי של משתמש מפאנל הניהול
+public class UpdateUserNameRequest
+{
+    // השם המלא החדש שהמנהל הזין
+    public string FullName { get; set; } = "";
+
+    // שם המשתמש החדש שהמנהל הזין
+    public string Username { get; set; } = "";
+}

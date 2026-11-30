@@ -15,8 +15,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <!-- מיתוג וסגנון עיצוב -->
-    <link rel="icon" type="image/png" href="shadownet-shield-logo.png">
-    <link rel="stylesheet" href="style.css?v=14">
+    <link rel="icon" type="image/png" href="../shadownet-shield-logo.png">
+    <!-- קישור לעיצוב המעודכן -->
+    <link rel="stylesheet" href="style.css?v=16">
 
     <!-- סקריפט אימות משותף -->
     <script src="validation.js?v=3"></script>
@@ -29,7 +30,7 @@
         <div class="brand-side">
             <div class="brand-content">
                 <div class="logo-container">
-                    <img src="shadownet-shield-logo.png" alt="ShadowNet Logo" class="brand-logo-img">
+                    <img src="../shadownet-shield-logo.png" alt="ShadowNet Logo" class="brand-logo-img">
                 </div>
                 <p class="app-tagline">CREATE ACCOUNT &amp; VERIFY</p>
             </div>
@@ -68,9 +69,9 @@
                         A 6-digit code was sent to:<br>
                         <span id="reg-target-email-display" class="otp-email-highlight">user@email.com</span>
                     </p>
-                    <!-- שעון ספירה לאחור של 10 דקות -->
+                    <!-- שעון ספירה לאחור של חמש דקות -->
                     <div class="otp-timer-box" id="reg-otp-timer-box">
-                        <i class="fa-regular fa-clock"></i> Code expires in: <span id="reg-otp-timer-countdown">10:00</span>
+                        <i class="fa-regular fa-clock"></i> Expires in <span id="reg-otp-timer-countdown">05:00</span>
                     </div>
                     <!-- 6 קוביות להזנת הקוד -->
                     <div class="otp-boxes-container" id="reg-otp-boxes" dir="ltr">
@@ -164,9 +165,27 @@
                     <span class="field-error" id="confirm-password-error"></span>
                 </div>
 
+                <!-- תיבת סימון חובה לאישור מדיניות הפרטיות לפני סיום הרשמה -->
+                <div class="privacy-agree-box">
+                    <!-- תווית לחיצה הכוללת את התיבה והקישור -->
+                    <label class="privacy-agree-label">
+                        <!-- תיבת הסימון עצמה -->
+                        <input type="checkbox" id="reg-privacy-checkbox" class="privacy-agree-checkbox" onchange="document.getElementById('privacy-error').textContent = ''">
+                        <!-- טקסט וקישור מאובטח ללשונית חדשה -->
+                        <span>I agree to the <a href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a></span>
+                    </label>
+                    <!-- הודעת שגיאה אם המשתמש לא סימן את התיבה -->
+                    <span class="field-error" id="privacy-error"></span>
+                </div>
+
                 <!-- כפתור סיום יצירת החשבון -->
                 <button type="submit" class="submit-btn" id="reg-complete-btn">Create Account</button>
             </form>
+
+            <!-- קישור נקי לדף מדיניות הפרטיות באנגלית -->
+            <p class="legal-footer-note">
+                By creating an account, you agree to our <a href="privacy.html">Privacy Policy</a>
+            </p>
 
         </div>
     </div>
@@ -352,12 +371,14 @@
         }
 
         // ניהול טיימר ספירה לאחור של 10 דקות עבור קוד האימות
-        let regOtpTimerSeconds  = 600;
+        // טיימר ספירה לאחור של חמש דקות עבור קוד האימות
+        let regOtpTimerSeconds  = 300;
         let regOtpTimerInterval = null;
 
         function startRegOtpCountdown() {
             if (regOtpTimerInterval) clearInterval(regOtpTimerInterval);
-            regOtpTimerSeconds = 600;
+            // איפוס הטיימר לשלוש מאות שניות
+            regOtpTimerSeconds = 300;
             updateRegOtpTimerDisplay();
             const box = document.getElementById('reg-otp-timer-box');
             if (box) box.className = 'otp-timer-box';
@@ -485,7 +506,21 @@
             const unOk  = liveValidateUsername(true);
             const pwOk  = liveValidatePassword(true);
             const cpOk  = liveValidateConfirmPassword(true);
-            if (!fnOk || !unOk || !pwOk || !cpOk) {
+            // בדיקה שהמשתמש סימן את תיבת האישור למדיניות הפרטיות
+            const privacyBox = document.getElementById('reg-privacy-checkbox');
+            // שליפת אלמנט הודעת השגיאה של הפרטיות
+            const privacyErr = document.getElementById('privacy-error');
+            // שמירת תוצאת הבדיקה
+            const privacyOk = privacyBox && privacyBox.checked;
+            // אם התיבה לא סומנה מציגים הודעה אדומה מתחתיה
+            if (!privacyOk && privacyErr) {
+                // הצגת הודעת חובה ברורה באנגלית
+                privacyErr.textContent = 'Please agree to the Privacy Policy to continue';
+            } else if (privacyErr) {
+                // ניקוי הודעת השגיאה אם סומנה
+                privacyErr.textContent = '';
+            }
+            if (!fnOk || !unOk || !pwOk || !cpOk || !privacyOk) {
                 showMessage('Please fix the errors highlighted above', true);
                 return false;
             }

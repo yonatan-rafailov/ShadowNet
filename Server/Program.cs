@@ -148,8 +148,8 @@ public class Program
             {
                 // שימוש בספק הקבצים של הלקוח
                 FileProvider = provider,
-                // רשימת קבצי ברירת המחדל
-                DefaultFileNames = new List<string> { "login.html", "index.html" }
+                // רשימת קבצי ברירת המחדל שמפנה לדף ההתחברות המסודר
+                DefaultFileNames = new List<string> { "index.html" }
             });
 
             // הגשת קבצים סטטיים בלי שמירה במטמון
@@ -391,6 +391,40 @@ public class Program
             }
             // החזרת אישור מחיקה
             return Results.Ok(new { success = true, message = "User deleted successfully." });
+        });
+
+        // עדכון שם מלא וכינוי של משתמש למנהל המערכת בלבד
+        app.MapPut("/api/users/{id:int}", (int id, UpdateUserNameRequest req, HttpContext ctx) =>
+        {
+            // בדיקת הרשאת מנהל בצד השרת
+            if (!IsAdminSession(ctx))
+            {
+                // חסימת גישה למי שאינו מנהל
+                return Results.Json(new { success = false, message = "Admin access required." }, statusCode: 403);
+            }
+
+            // ניקוי רווחים מהשם המלא ומשם המשתמש
+            string fullName = (req.FullName ?? "").Trim();
+            string username = (req.Username ?? "").Trim();
+
+            // בדיקת תקינות השמות למניעת הזרקת תווים מסוכנים
+            if (!SecurityHelper.IsValidDisplayName(fullName) || !SecurityHelper.IsValidDisplayName(username))
+            {
+                // החזרת שגיאת קלט ברורה
+                return Results.BadRequest(new { success = false, message = "Names must be 2 to 50 valid characters." });
+            }
+
+            // עדכון השמות במסד הנתונים
+            bool updated = db.UpdateUserNames(id, fullName, username);
+            // אם המשתמש לא נמצא במסד
+            if (!updated)
+            {
+                // החזרת שגיאת לא נמצא
+                return Results.NotFound(new { success = false, message = "User not found." });
+            }
+
+            // החזרת אישור עדכון
+            return Results.Ok(new { success = true, message = "User updated successfully." });
         });
 
         // הרשמה שלב 1 שליחת קוד אימות למייל עם הגבלת קצב

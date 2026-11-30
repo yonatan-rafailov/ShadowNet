@@ -1,0 +1,337 @@
+<!-- הגדרת סוג המסמך כדף אינטרנט תקני -->
+<!DOCTYPE html>
+<!-- הגדרת שפת הדף אנגלית וכיוון קריאה משמאל לימין -->
+<html lang="en" dir="ltr">
+<!-- חלק הראש של הדף המכיל הגדרות וקישורים -->
+<head>
+    <!-- קידוד תווים מלא -->
+    <meta charset="UTF-8">
+    <!-- התאמה אוטומטית למסכי מחשב ונייד -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- כותרת הלשונית בדפדפן -->
+    <title>ShadowNet - Privacy Policy</title>
+    <!-- חיבור מוקדם לשרת הגופנים -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- חיבור מאובטח לשרת הגופנים -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- טעינת גופן נקי ומודרני -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- ספריית אייקונים עם חתימת אבטחה מלאה -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <!-- סמל האתר בלשונית הדפדפן -->
+    <link rel="icon" type="image/png" href="../shadownet-shield-logo.png">
+
+    <!-- עיצוב נקי ומאוזן עבור דף מדיניות הפרטיות -->
+    <style>
+        /* איפוס שוליים וגופן ברירת מחדל */
+        * {
+            /* איפוס מרווחים חיצוניים */
+            margin: 0;
+            /* איפוס ריפוד פנימי */
+            padding: 0;
+            /* חישוב רוחב כולל מסגרת */
+            box-sizing: border-box;
+            /* הגדרת גופן נקי */
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        /* עיצוב רקע העמוד */
+        body {
+            /* רקע אפור בהיר נקי */
+            background-color: #f8fafc;
+            /* צבע טקסט כהה קריא */
+            color: #0f172a;
+            /* גובה מינימלי של כל המסך */
+            min-height: 100vh;
+            /* ריפוד מסביב לתוכן */
+            padding: 36px 16px;
+        }
+
+        /* מעטפת מרכזית של הכרטיס */
+        .privacy-container {
+            /* רוחב מקסימלי נוח לקריאה */
+            max-width: 760px;
+            /* מירכוז אופקי */
+            margin: 0 auto;
+            /* רקע לבן נקי */
+            background-color: #ffffff;
+            /* מסגרת עדינה */
+            border: 1px solid #e2e8f0;
+            /* פינות מעוגלות */
+            border-radius: 14px;
+            /* צל עדין ומקצועי */
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+            /* חיתוך פינות נקי */
+            overflow: hidden;
+        }
+
+        /* פס עליון עם הלוגו וכפתור חזרה */
+        .privacy-topbar {
+            /* סידור הלוגו והכפתורים בשורה */
+            display: flex;
+            /* הצמדה לקצוות */
+            justify-content: space-between;
+            /* יישור אנכי למרכז */
+            align-items: center;
+            /* ריפוד פנימי */
+            padding: 20px 32px;
+            /* קו הפרדה תחתון */
+            border-bottom: 1px solid #e2e8f0;
+            /* רקע בהיר עדין */
+            background-color: #ffffff;
+        }
+
+        /* קבוצת הלוגו והשם */
+        .brand-row {
+            /* סידור בשורה */
+            display: flex;
+            /* יישור למרכז */
+            align-items: center;
+            /* רווח בין הלוגו לשם */
+            gap: 10px;
+            /* ללא קו תחתון */
+            text-decoration: none;
+            /* צבע טקסט כהה */
+            color: #0f172a;
+        }
+
+        /* תמונת הלוגו הקטנה */
+        .brand-row img {
+            /* רוחב התמונה */
+            width: 32px;
+            /* גובה התמונה */
+            height: 32px;
+            /* התאמת פרופורציות */
+            object-fit: contain;
+            /* רקע כהה קטן מאחורי המגן */
+            background-color: #03060d;
+            /* פינות מעוגלות */
+            border-radius: 8px;
+            /* ריפוד פנימי קל */
+            padding: 3px;
+        }
+
+        /* שם המותג */
+        .brand-row span {
+            /* גודל גופן */
+            font-size: 18px;
+            /* הדגשה */
+            font-weight: 700;
+        }
+
+        /* כפתור חזרה לדף הכניסה */
+        .back-link {
+            /* תצוגה בשורה */
+            display: inline-flex;
+            /* יישור למרכז */
+            align-items: center;
+            /* רווח בין אייקון לטקסט */
+            gap: 6px;
+            /* גודל גופן */
+            font-size: 13.5px;
+            /* עובי בינוני */
+            font-weight: 600;
+            /* צבע כחול המותג */
+            color: #0284c7;
+            /* ללא קו תחתון */
+            text-decoration: none;
+            /* ריפוד פנימי */
+            padding: 7px 14px;
+            /* רקע תכלת עדין */
+            background-color: #f0f9ff;
+            /* מסגרת עדינה */
+            border: 1px solid rgba(2, 132, 199, 0.25);
+            /* פינות מעוגלות */
+            border-radius: 8px;
+        }
+
+        /* מעבר עכבר על כפתור החזרה */
+        .back-link:hover {
+            /* רקע כחול מלא */
+            background-color: #0284c7;
+            /* טקסט לבן */
+            color: #ffffff;
+        }
+
+        /* גוף תוכן מדיניות הפרטיות */
+        .privacy-body {
+            /* ריפוד פנימי נדיב */
+            padding: 36px 32px;
+        }
+
+        /* כותרת הדף הראשית */
+        .privacy-body h1 {
+            /* גודל כותרת */
+            font-size: 26px;
+            /* הדגשה */
+            font-weight: 700;
+            /* מרווח תחתון */
+            margin-bottom: 8px;
+            /* צבע כהה */
+            color: #0f172a;
+        }
+
+        /* שורת תאריך עדכון מתחת לכותרת */
+        .last-updated {
+            /* גודל גופן קטן */
+            font-size: 13px;
+            /* צבע אפור משני */
+            color: #64748b;
+            /* מרווח תחתון לפני הסעיפים */
+            margin-bottom: 28px;
+        }
+
+        /* סעיף בודד במדיניות */
+        .policy-section {
+            /* מרווח בין סעיפים */
+            margin-bottom: 24px;
+        }
+
+        /* כותרת של כל סעיף */
+        .policy-section h2 {
+            /* גודל כותרת משנה */
+            font-size: 16px;
+            /* הדגשה */
+            font-weight: 700;
+            /* צבע כהה */
+            color: #0f172a;
+            /* מרווח תחתון */
+            margin-bottom: 8px;
+            /* סידור אייקון וכותרת */
+            display: flex;
+            /* יישור למרכז */
+            align-items: center;
+            /* רווח קטן */
+            gap: 8px;
+        }
+
+        /* צבע האייקונים של הכותרות */
+        .policy-section h2 i {
+            /* כחול המותג */
+            color: #0284c7;
+            /* גודל אייקון */
+            font-size: 15px;
+        }
+
+        /* פסקת הסבר בתוך הסעיף */
+        .policy-section p {
+            /* גודל גופן קריא */
+            font-size: 14.5px;
+            /* גובה שורה מרווח */
+            line-height: 1.65;
+            /* צבע אפור כהה נעים לעין */
+            color: #475569;
+        }
+
+        /* אזור תחתון של הכרטיס */
+        .privacy-footer {
+            /* ריפוד פנימי */
+            padding: 18px 32px;
+            /* רקע אפור בהיר */
+            background-color: #f8fafc;
+            /* קו הפרדה עליון */
+            border-top: 1px solid #e2e8f0;
+            /* סידור בשורה */
+            display: flex;
+            /* הצמדה לקצוות */
+            justify-content: space-between;
+            /* יישור למרכז */
+            align-items: center;
+            /* גודל טקסט */
+            font-size: 13px;
+            /* צבע אפור */
+            color: #64748b;
+        }
+
+        /* קישורים בחלק התחתון */
+        .privacy-footer a {
+            /* צבע כחול המותג */
+            color: #0284c7;
+            /* ללא קו תחתון */
+            text-decoration: none;
+            /* הדגשה */
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- כרטיס מדיניות הפרטיות המרכזי -->
+    <div class="privacy-container">
+
+        <!-- סרגל עליון של הדף -->
+        <header class="privacy-topbar">
+            <!-- לוגו ושם המערכת עם קישור לדף הבית -->
+            <a href="login.html" class="brand-row">
+                <!-- תמונת המגן -->
+                <img src="../shadownet-shield-logo.png" alt="ShadowNet Logo">
+                <!-- שם המערכת -->
+                <span>ShadowNet</span>
+            </a>
+            <!-- כפתור חזרה לדף הכניסה -->
+            <a href="login.html" class="back-link">
+                <!-- אייקון חץ חזרה -->
+                <i class="fa-solid fa-arrow-left"></i>
+                <!-- טקסט הכפתור -->
+                <span>Back to Login</span>
+            </a>
+        </header>
+
+        <!-- תוכן סעיפי מדיניות הפרטיות -->
+        <main class="privacy-body">
+            <!-- כותרת ראשית -->
+            <h1>Privacy Policy</h1>
+            <!-- תאריך עדכון אחרון -->
+            <p class="last-updated">Last updated November 2026</p>
+
+            <!-- סעיף ראשון איזה מידע נאסף -->
+            <section class="policy-section">
+                <h2><i class="fa-solid fa-database"></i> Information We Collect</h2>
+                <p>
+                    When you register for ShadowNet, we collect only the details needed to operate your account. This includes your email address, username, full name, and the timestamp of your last login. We do not collect tracking profiles or sell user data to third parties.
+                </p>
+            </section>
+
+            <!-- סעיף שני איך הסיסמה נשמרת ומאובטחת -->
+            <section class="policy-section">
+                <h2><i class="fa-solid fa-lock"></i> Password Security</h2>
+                <p>
+                    Your password is never stored in plain text. Before saving to our PostgreSQL database, every password is protected using PBKDF2-HMAC-SHA256 with 600,000 iterations and a unique random cryptographic salt per user.
+                </p>
+            </section>
+
+            <!-- סעיף שלישי קודי אימות חד פעמיים -->
+            <section class="policy-section">
+                <h2><i class="fa-solid fa-envelope-circle-check"></i> Email Verification Codes</h2>
+                <p>
+                    One-time verification codes sent during registration and password recovery are generated with a cryptographic random number generator, expire automatically after 5 minutes, and are invalidated immediately after use or after 5 failed attempts.
+                </p>
+            </section>
+
+            <!-- סעיף רביעי עוגיות סשן מאובטחות -->
+            <section class="policy-section">
+                <h2><i class="fa-solid fa-cookie-bite"></i> Session Cookies</h2>
+                <p>
+                    ShadowNet uses a single strictly necessary HttpOnly and SameSite Strict session cookie to verify your identity with the server. Sensitive authentication tokens are never stored in browser localStorage.
+                </p>
+            </section>
+
+            <!-- סעיף חמישי מחיקת חשבון וזכויות המשתמש -->
+            <section class="policy-section">
+                <h2><i class="fa-solid fa-user-shield"></i> Account Deletion and Control</h2>
+                <p>
+                    You can update your display details or request account removal through the system administrator. Deleting an account permanently removes its database record and immediately invalidates all active sessions.
+                </p>
+            </section>
+        </main>
+
+        <!-- חלק תחתון עם קישור חזרה להרשמה -->
+        <footer class="privacy-footer">
+            <span>ShadowNet Secure Messaging</span>
+            <a href="signup.html">Create an Account</a>
+        </footer>
+
+    </div>
+
+</body>
+</html>

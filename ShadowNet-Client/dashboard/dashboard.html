@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <!-- סמל האתר המופיע בלשונית -->
-    <link rel="icon" type="image/png" href="shadownet-shield-logo.png">
+    <link rel="icon" type="image/png" href="../shadownet-shield-logo.png">
 
     <!-- קישור לקובץ העיצוב החיצוני הנפרד -->
     <link rel="stylesheet" href="dashboard.css?v=11">
@@ -42,7 +42,7 @@
         <!-- לוגו ושם המערכת בצד שמאל -->
         <div class="nav-left">
             <!-- תמונת הלוגו של המערכת -->
-            <img src="shadownet-shield-logo.png" alt="ShadowNet Logo" class="app-logo">
+            <img src="../shadownet-shield-logo.png" alt="ShadowNet Logo" class="app-logo">
             <!-- שם המערכת -->
             <span class="app-name">ShadowNet</span>
             <!-- חיווי חיבור שרת חי -->
@@ -56,7 +56,7 @@
         <div class="nav-right">
 
             <!-- כפתור מעבר לפאנל ניהול שמוסתר כברירת מחדל למשתמשים רגילים -->
-            <a href="admin/admin.html" class="nav-admin-btn" id="btn-admin" style="display: none;">
+            <a href="../admin/admin.html" class="nav-admin-btn" id="btn-admin" style="display: none;">
                 <!-- אייקון מגן של ניהול -->
                 <i class="fa-solid fa-shield-halved"></i>
                 <!-- כיתוב כפתור הניהול -->
@@ -251,7 +251,15 @@
                         <span class="setting-label">Account Password</span>
                         <span class="setting-desc">Change your password through secure recovery</span>
                     </div>
-                    <a href="forgot-password.html" class="setting-link-btn">Change</a>
+                    <a href="../login/forgot-password.html" class="setting-link-btn">Change</a>
+                </div>
+                <!-- פריט קישור למדיניות הפרטיות -->
+                <div class="setting-item-row">
+                    <div class="setting-info">
+                        <span class="setting-label">Privacy Policy</span>
+                        <span class="setting-desc">Review how your data and passwords are protected</span>
+                    </div>
+                    <a href="../login/privacy.html" class="setting-link-btn">View</a>
                 </div>
             </div>
 
@@ -304,13 +312,13 @@
             const res = await fetch('/api/auth/me', { credentials: 'include' });
             // אם המשתמש לא מחובר עוברים לדף הכניסה
             if (!res.ok) {
-                window.location.href = 'login.html';
+                window.location.href = '../login/login.html';
                 return false;
             }
             // קריאת פרטי המשתמש מהשרת
             const data = await res.json();
             if (!data.authenticated) {
-                window.location.href = 'login.html';
+                window.location.href = '../login/login.html';
                 return false;
             }
             // עדכון ממשק המשתמש בפרטים המאומתים מהשרת
@@ -318,7 +326,7 @@
             return true;
         } catch (e) {
             // במקרה של תקלה חוזרים לדף ההתחברות
-            window.location.href = 'login.html';
+            window.location.href = '../login/login.html';
             return false;
         }
     }
@@ -728,7 +736,7 @@
         // ניקוי זיכרון הדפדפן
         sessionStorage.clear();
         // מעבר חזרה לדף הכניסה
-        window.location.href = 'login.html';
+        window.location.href = '../login/login.html';
     });
 
     // --------------- פונקציות עזר ---------------
