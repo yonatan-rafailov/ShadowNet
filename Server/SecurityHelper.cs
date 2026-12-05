@@ -36,15 +36,29 @@ public static class SecurityHelper
         return Convert.ToHexString(bytes);
     }
 
-    // פונקציה שמגבבת סיסמה בצורה חזקה עם מלח אקראי ומספר חזרות תקני
+    // טעינת פלפל סודי ממשתנה סביבה לחיזוק גיבוב הסיסמאות
+    private static string GetPepper()
+    {
+        return Environment.GetEnvironmentVariable("SHADOWNET_PEPPER") ?? "ShadowNet-Pepper-Secret-v2";
+    }
+
+    // גיבוב קוד אימות חד פעמי לפני שמירתו במסד הנתונים כך שלא יישמר גלוי
+    public static string HashOtp(string otpCode)
+    {
+        string normalized = (otpCode ?? "").Trim();
+        byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes("ShadowNet-OTP-" + normalized));
+        return Convert.ToHexString(bytes);
+    }
+
+    // פונקציה שמגבבת סיסמה בצורה חזקה עם מלח אקראי פלפל ומספר חזרות תקני
     public static string HashPassword(string password)
     {
         // יצירת מלח אקראי חדש וייחודי לכל משתמש
         byte[] salt = RandomNumberGenerator.GetBytes(SaltSize);
-        // חישוב גיבוב הסיסמה בעזרת אלגוריתם איטי ומאובטח
-        byte[] hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, Iterations, HashAlgorithmName.SHA256, HashSize);
+        // חישוב גיבוב הסיסמה עם פלפל סודי בעזרת אלגוריתם איטי ומאובטח
+        byte[] hash = Rfc2898DeriveBytes.Pbkdf2(password + GetPepper(), salt, Iterations, HashAlgorithmName.SHA256, HashSize);
         // שמירת האלגוריתם מספר החזרות המלח והתוצאה במחרוזת אחת
-        return $"PBKDF2${Iterations}${Convert.ToHexString(salt)}${Convert.ToHexString(hash)}";
+        return $"PBKDF2P${Iterations}${Convert.ToHexString(salt)}${Convert.ToHexString(hash)}";
     }
 
     // פונקציה שמבצעת חישוב דמה להשוואת זמני תגובה כשהאימייל לא קיים
@@ -68,7 +82,23 @@ public static class SecurityHelper
             return false;
         }
 
-        // בדיקה האם הסיסמה שמורה בפורמט PBKDF2
+        // בדיקה האם הסיסמה שמורה בפורמט PBKDF2 עם פלפל סודי
+        if (storedHash.StartsWith("PBKDF2P$", StringComparison.Ordinal))
+        {
+            string[] parts = storedHash.Split('$');
+            if (parts.Length == 4 && int.TryParse(parts[1], out int storedIterations) && storedIterations > 0)
+            {
+                byte[] salt = Convert.FromHexString(parts[2]);
+                byte[] expectedHash = Convert.FromHexString(parts[3]);
+                byte[] actualHash = Rfc2898DeriveBytes.Pbkdf2(password + GetPepper(), salt, storedIterations, HashAlgorithmName.SHA256, expectedHash.Length);
+                bool match = CryptographicOperations.FixedTimeEquals(actualHash, expectedHash);
+                needsUpgrade = match && storedIterations < Iterations;
+                return match;
+            }
+            return false;
+        }
+
+        // בדיקה האם הסיסמה שמורה בפורמט PBKDF2 קודם ושדרוג אוטומטי לפורמט עם פלפל
         if (storedHash.StartsWith("PBKDF2$", StringComparison.Ordinal))
         {
             // פיצול המחרוזת לחלקים לפי סימן הדולר
@@ -84,8 +114,8 @@ public static class SecurityHelper
                 byte[] actualHash = Rfc2898DeriveBytes.Pbkdf2(password, salt, storedIterations, HashAlgorithmName.SHA256, expectedHash.Length);
                 // השוואה בזמן קבוע שמונעת התקפות תזמון
                 bool match = CryptographicOperations.FixedTimeEquals(actualHash, expectedHash);
-                // שדרוג אוטומטי אם מספר החזרות הישן נמוך מהתקן החדש
-                needsUpgrade = match && storedIterations < Iterations;
+                // שדרוג אוטומטי לפורמט הכולל פלפל סודי
+                needsUpgrade = match;
                 // החזרת תוצאת ההשוואה
                 return match;
             }
@@ -111,27 +141,8 @@ public static class SecurityHelper
             return false;
         }
 
-        // תמיכה זמנית בחשבונות ישנים שנוצרו לפני השדרוג
-        using var sha = SHA256.Create();
-        // חישוב גיבוב ישן לסיסמה שהוקלדה
-        byte[] legacyActual = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
-        // ניסיון להמיר את הגיבוב הישן מהמסד לבתים
-        try
-        {
-            // המרת המחרוזת ההקסדצימלית למערך בתים
-            byte[] legacyExpected = Convert.FromHexString(storedHash);
-            // השוואה בזמן קבוע מול הגיבוב הישן
-            bool ok = legacyActual.Length == legacyExpected.Length && CryptographicOperations.FixedTimeEquals(legacyActual, legacyExpected);
-            // סימון לשדרג אוטומטית לפורמט החדש אם ההתחברות הצליחה
-            needsUpgrade = ok;
-            // החזרת תוצאת ההשוואה
-            return ok;
-        }
-        catch
-        {
-            // החזרת שקר אם המבנה אינו תקין
-            return false;
-        }
+        // דחיית כל גיבוב שאינו בפורמט PBKDF2 עם מלח
+        return false;
     }
 
     // פונקציה שבודקת האם כתובת האימייל תקינה בצד השרת
@@ -148,7 +159,7 @@ public static class SecurityHelper
         return Regex.IsMatch(email.Trim(), @"^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,10}$");
     }
 
-    // פונקציה שבודקת שהסיסמה עומדת בכללי החוזק המחמירים בצד השרת
+    // פונקציה שבודקת שהסיסמה באנגלית בלבד ועומדת בכללי החוזק בצד השרת
     public static bool IsValidPassword(string password)
     {
         // בדיקת אורך מינימלי של שמונה תווים ומקסימלי של מאה עשרים ושמונה
@@ -158,12 +169,21 @@ public static class SecurityHelper
             return false;
         }
 
+        // חסימת תווים בעברית או רווחים ואישור תווי אנגלית תקניים בלבד
+        if (!Regex.IsMatch(password, @"^[\x21-\x7E]+$"))
+        {
+            // דחיית סיסמה שמכילה עברית או תווים לא אנגליים
+            return false;
+        }
+
         // בדיקה שיש לפחות אות אחת באנגלית
         bool hasLetter = Regex.IsMatch(password, @"[a-zA-Z]");
-        // בדיקה שיש לפחות ספרה או תו מיוחד
+        // בדיקה שיש חובה לפחות אות גדולה אחת באנגלית
+        bool hasUpper = Regex.IsMatch(password, @"[A-Z]");
+        // בדיקה שיש לפחות ספרה או תו מיוחד באנגלית
         bool hasDigitOrSymbol = Regex.IsMatch(password, @"[0-9]|[^a-zA-Z0-9]");
-        // החזרת אמת רק אם שני התנאים מתקיימים
-        return hasLetter && hasDigitOrSymbol;
+        // החזרת אמת רק אם כל התנאים מתקיימים
+        return hasLetter && hasUpper && hasDigitOrSymbol;
     }
 
     // פונקציה שבודקת ששם המשתמש נקי מתווים מסוכנים
@@ -178,5 +198,103 @@ public static class SecurityHelper
 
         // בדיקה שהשם מכיל רק אותיות מספרים רווחים קו תחתון מקף או נקודה
         return Regex.IsMatch(name.Trim(), @"^[\p{L}0-9 _.\-]+$");
+    }
+
+    // פונקציה שמפיקה מפתח הצפנה בן 256 ביט להודעות ממשתני הסביבה בלבד
+    private static byte[] GetMessageKey()
+    {
+        // קריאת סוד ההצפנה ממשתנה סביבה בלי לכתוב מפתח קבוע בקוד
+        string? secret = Environment.GetEnvironmentVariable("SHADOWNET_MSG_KEY")
+                      ?? Environment.GetEnvironmentVariable("SHADOWNET_DB_PASSWORD");
+        // עצירה אם לא הוגדר שום סוד במערכת
+        if (string.IsNullOrWhiteSpace(secret))
+        {
+            // זריקת שגיאה מפורשת
+            throw new InvalidOperationException("Message encryption key is not configured.");
+        }
+
+        // הפקת מפתח באורך 32 בתים בצורה תקנית באמצעות HKDF
+        byte[] ikm = Encoding.UTF8.GetBytes(secret);
+        byte[] salt = Encoding.UTF8.GetBytes("ShadowNet-HKDF-Salt-v2");
+        byte[] info = Encoding.UTF8.GetBytes("AES-256-GCM-MessageKey");
+        return HKDF.DeriveKey(HashAlgorithmName.SHA256, ikm, 32, salt, info);
+    }
+
+    // פונקציה לגיבוי פענוח הודעות ישנות שהוצפנו לפני שדרוג HKDF
+    private static byte[] GetLegacyMessageKey()
+    {
+        string? secret = Environment.GetEnvironmentVariable("SHADOWNET_MSG_KEY")
+                      ?? Environment.GetEnvironmentVariable("SHADOWNET_DB_PASS");
+        return SHA256.HashData(Encoding.UTF8.GetBytes("ShadowNet-MsgKey-" + (secret ?? "")));
+    }
+
+    // פונקציה שמצפינה הודעת צאט ב-AES-256-GCM לפני השמירה במסד הנתונים
+    public static string EncryptChatMessage(string plainText)
+    {
+        // הפקת מפתח ההצפנה
+        byte[] key = GetMessageKey();
+        // המרת הטקסט הגלוי לבתים
+        byte[] plainBytes = Encoding.UTF8.GetBytes(plainText);
+        // הגרלת ערך חד פעמי בן 12 בתים לכל הודעה
+        byte[] nonce = RandomNumberGenerator.GetBytes(12);
+        // מערך לתג אימות בן 16 בתים המונע שינוי של התוכן
+        byte[] tag = new byte[16];
+        // מערך לתוכן המוצפן
+        byte[] cipherBytes = new byte[plainBytes.Length];
+
+        // יצירת מופע הצפנה מאובטח
+        using var aes = new AesGcm(key, 16);
+        // ביצוע ההצפנה וחישוב תג האימות
+        aes.Encrypt(nonce, plainBytes, cipherBytes, tag);
+
+        // איחוד הערך החד פעמי התג והתוכן המוצפן לחבילה אחת
+        byte[] combined = new byte[nonce.Length + tag.Length + cipherBytes.Length];
+        // העתקת הערך החד פעמי
+        Buffer.BlockCopy(nonce, 0, combined, 0, nonce.Length);
+        // העתקת תג האימות
+        Buffer.BlockCopy(tag, 0, combined, nonce.Length, tag.Length);
+        // העתקת התוכן המוצפן
+        Buffer.BlockCopy(cipherBytes, 0, combined, nonce.Length + tag.Length, cipherBytes.Length);
+        // החזרת התוצאה כמחרוזת Base64 לשמירה בטוחה במסד
+        return Convert.ToBase64String(combined);
+    }
+
+    // פונקציה שמפענחת הודעת צאט מוצפנת מהמסד חזרה לטקסט קריא
+    public static string DecryptChatMessage(string encryptedBase64)
+    {
+        // הפקת מפתח הפענוח
+        byte[] key = GetMessageKey();
+        // המרת מחרוזת ה-Base64 חזרה למערך בתים
+        byte[] combined = Convert.FromBase64String(encryptedBase64);
+        // בדיקה שהחבילה מכילה לפחות את הכותרות
+        if (combined.Length < 28)
+        {
+            // החזרת הודעת שגיאה במקרה של מידע פגום
+            return "[Encrypted message unavailable]";
+        }
+
+        // חילוץ הערך החד פעמי
+        byte[] nonce = combined[..12];
+        // חילוץ תג האימות
+        byte[] tag = combined[12..28];
+        // חילוץ הטקסט המוצפן
+        byte[] cipherBytes = combined[28..];
+        // מערך לקבלת הטקסט המפוענח
+        byte[] plainBytes = new byte[cipherBytes.Length];
+
+        // יצירת מופע פענוח עם מפתח HKDF ותמיכה לאחור בהודעות קודמות
+        try
+        {
+            using var aes = new AesGcm(key, 16);
+            aes.Decrypt(nonce, cipherBytes, tag, plainBytes);
+            return Encoding.UTF8.GetString(plainBytes);
+        }
+        catch (CryptographicException)
+        {
+            byte[] legacyKey = GetLegacyMessageKey();
+            using var legacyAes = new AesGcm(legacyKey, 16);
+            legacyAes.Decrypt(nonce, cipherBytes, tag, plainBytes);
+            return Encoding.UTF8.GetString(plainBytes);
+        }
     }
 }

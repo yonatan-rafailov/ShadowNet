@@ -8,8 +8,8 @@ using System.Text;
 // הגדרת מרחב השמות של השרת
 namespace ShadowNet.Server;
 
-// מחלקת שירות לשליחת קודי אימות באימייל
-public class EmailService
+// מחלקת שירות לשליחת קודי אימות באימייל המממשת את הממשק
+public class EmailService : INotificationService
 {
     // משתנה לקריאת הגדרות מתוך קובץ ההגדרות
     private readonly IConfiguration _config;
@@ -76,31 +76,31 @@ public class EmailService
 <meta name=""viewport"" content=""width=device-width, initial-scale=1.0"">
 <title>ShadowNet Verification Code</title>
 </head>
-<body style=""margin:0; padding:0; background-color:#f4f6f9; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#0f172a;"">
-  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color:#f4f6f9; padding:44px 16px;"">
+<body style=""margin:0; padding:0; background-color:#E6EFEA; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color:#0F0F0F;"">
+  <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""background-color:#E6EFEA; background:linear-gradient(135deg, #D9EAE4 0%, #F1F3EA 52%, #DCE9E4 100%); padding:44px 16px;"">
     <tr>
       <td align=""center"">
-        <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""max-width:480px; background-color:#ffffff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden;"">
+        <table role=""presentation"" width=""100%"" cellspacing=""0"" cellpadding=""0"" style=""max-width:480px; background-color:#ffffff; border:1px solid #ECEEEF; border-radius:18px; overflow:hidden;"">
           <tr>
-            <td style=""height:4px; background-color:#0284c7; font-size:0; line-height:0;"">&nbsp;</td>
+            <td style=""height:4px; background-color:#0F0F0F; font-size:0; line-height:0;"">&nbsp;</td>
           </tr>
           <tr>
             <td style=""padding:32px 32px 0 32px; text-align:left;"">
-              <div style=""font-size:18px; font-weight:700; letter-spacing:-0.3px; color:#0f172a;"">
-                Shadow<span style=""color:#0284c7;"">Net</span>
+              <div style=""font-size:19px; font-weight:800; letter-spacing:-0.4px; color:#0F0F0F;"">
+                ShadowNet
               </div>
-              <h1 style=""margin:20px 0 8px 0; font-size:22px; font-weight:700; letter-spacing:-0.4px; color:#0f172a;"">
+              <h1 style=""margin:20px 0 8px 0; font-size:22px; font-weight:700; letter-spacing:-0.4px; color:#0F0F0F;"">
                 {safeAction}
               </h1>
-              <p style=""margin:0; font-size:14px; line-height:1.6; color:#475569;"">
-                Enter the verification code below to continue. For your security, this code will expire in <strong style=""color:#0f172a;"">5 minutes</strong>.
+              <p style=""margin:0; font-size:14px; line-height:1.6; color:#6B7280;"">
+                Enter the verification code below to continue. For your security, this code will expire in <strong style=""color:#0F0F0F;"">5 minutes</strong>.
               </p>
             </td>
           </tr>
           <tr>
             <td style=""padding:24px 32px;"">
-              <div style=""background-color:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:18px 24px; text-align:center;"">
-                <span style=""font-family:'SF Mono', 'Cascadia Code', Consolas, 'Courier New', monospace; font-size:32px; font-weight:700; letter-spacing:10px; color:#0f172a;"">
+              <div style=""background-color:#F9FAFB; border:1px solid #E5E7EB; border-radius:12px; padding:18px 24px; text-align:center;"">
+                <span style=""font-family:'SF Mono', 'Cascadia Code', Consolas, 'Courier New', monospace; font-size:32px; font-weight:700; letter-spacing:10px; color:#0F0F0F;"">
                   {safeOtp}
                 </span>
               </div>
@@ -108,14 +108,14 @@ public class EmailService
           </tr>
           <tr>
             <td style=""padding:0 32px 30px 32px; text-align:left;"">
-              <p style=""margin:0; font-size:13px; line-height:1.6; color:#64748b;"">
+              <p style=""margin:0; font-size:13px; line-height:1.6; color:#6B7280;"">
                 Never share this code with anyone. If you did not request this, you can safely ignore this email.
               </p>
             </td>
           </tr>
           <tr>
-            <td style=""background-color:#f8fafc; padding:16px 32px; border-top:1px solid #e2e8f0; text-align:left;"">
-              <p style=""margin:0; font-size:12px; color:#94a3b8;"">
+            <td style=""background-color:#FAFAFA; padding:16px 32px; border-top:1px solid #ECEEEF; text-align:left;"">
+              <p style=""margin:0; font-size:12px; color:#9CA3AF;"">
                 ShadowNet Security &bull; Automated verification message
               </p>
             </td>

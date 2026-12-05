@@ -1,1346 +1,1346 @@
-/* קובץ עיצוב חיצוני לדשבורד של אפליקציית ההודעות */
-/* כל ההגדרות מרוכזות כאן בצורה נקייה ומסודרת */
+/* הגדרת משתני הצבע של הממשק הלבן והיוקרתי בעברית */
+:root {
+    --outer-bg: linear-gradient(135deg, #D9EAE4 0%, #F1F3EA 52%, #DCE9E4 100%);
+    --shell-bg: #FFFFFF;
+    --sidebar-bg: #F1EFEA;
+    --chat-bg: #FFFFFF;
+    --border-hairline: #ECEEEF;
+    --border-soft: #E2E8F0;
+    --ink-black: #0F0F0F;
+    --text-primary: #111827;
+    --text-secondary: #64748B;
+    --text-muted: #94A3B8;
+    --active-row: #EEF2F6;
+    --incoming-bg: #F1F5F9;
+    --online-green: #22C55E;
+    --amber-ttl: #D97706;
+    --danger-red: #EF4444;
+    --font-ui: 'Rubik', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', Consolas, monospace;
+}
 
-/* איפוס שוליים והגדרות ברירת מחדל לכל הרכיבים */
+/* איפוס בסיסי לכל האלמנטים */
 * {
-    /* ביטול שוליים חיצוניים */
     margin: 0;
-    /* ביטול ריפוד פנימי */
     padding: 0;
-    /* חישוב גודל כולל מסגרות */
     box-sizing: border-box;
-    /* גופן רוביק נקי ונעים */
-    font-family: 'Rubik', sans-serif;
 }
 
-/* הגדרות גוף הדף הראשי */
-body {
-    /* צבע רקע כהה רגוע כמו במצב לילה */
-    background-color: #0e1621;
-    /* צבע טקסט בהיר וקריא */
-    color: #e5edf5;
-    /* גובה מלא של המסך */
-    height: 100vh;
-    /* מניעת פסי גלילה כפולים */
+html, body {
+    height: 100%;
+    background: var(--outer-bg);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
     overflow: hidden;
-    /* כיוון קריאה משמאל לימין */
-    direction: ltr;
+    -webkit-font-smoothing: antialiased;
 }
 
-/* מעטפת ראשית של כל האפליקציה */
-.app-layout {
-    /* גובה מלא של חלון הדפדפן */
+.outer-stage {
     height: 100vh;
-    /* סידור אנכי של הסרגל העליון וגוף האפליקציה */
+    width: 100vw;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* מעטפת לבנה מעוגלת של כל האפליקציה */
+.app-shell {
+    width: 100%;
+    height: 100%;
+    background: var(--shell-bg);
+    border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.1);
+    display: flex;
+    overflow: hidden;
+}
+
+/* עמודה ראשונה מימין בצבע שחור יוקרתי */
+.icon-rail {
+    width: 70px;
+    background: #0F0F0F;
+    border-left: 1px solid #1F1F23;
+    padding: 20px 0;
     display: flex;
     flex-direction: column;
-    /* מניעת חריגה מהמסך */
-    overflow: hidden;
-}
-
-/* סרגל עליון נקי וקלאסי */
-.top-nav {
-    /* גובה קבוע של הסרגל */
-    height: 60px;
-    /* רקע כהה נעים מעט בהיר מהרקע הראשי */
-    background-color: #17212b;
-    /* גבול תחתון עדין ודק */
-    border-bottom: 1px solid #232e3c;
-    /* פריסת שורה */
-    display: flex;
-    /* יישור אנכי למרכז */
     align-items: center;
-    /* רווח בין צד שמאל לצד ימין */
     justify-content: space-between;
-    /* ריפוד בצדדים */
-    padding: 0 20px;
-    /* מניעת התכווצות */
     flex-shrink: 0;
 }
 
-/* אזור הלוגו ושם המערכת */
-.nav-left {
-    /* סידור אופקי */
+.rail-group {
     display: flex;
-    /* יישור למרכז */
+    flex-direction: column;
     align-items: center;
-    /* רווח בין הלוגו לשם */
+    gap: 12px;
+}
+
+.rail-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid #2A2A32;
+    background: #1A1A1F;
+    color: #A1A1AA;
+    font-size: 0.96rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.rail-btn:hover {
+    color: #FFFFFF;
+    border-color: #3F3F46;
+    background: #27272A;
+    transform: translateY(-1px);
+}
+
+.rail-btn.active {
+    background: #FFFFFF;
+    border-color: #FFFFFF;
+    color: #0F0F0F;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.rail-btn.danger:hover {
+    color: #FCA5A5;
+    border-color: rgba(239, 68, 68, 0.5);
+    background: rgba(239, 68, 68, 0.16);
+}
+
+.rail-user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #F1EFEA;
+    color: #0F0F0F;
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* עמודה שנייה של חיפוש ורשימת הצאטים משלימה ל-40 אחוז יחד עם הסרגל */
+.contacts-col {
+    width: calc(40% - 70px);
+    min-width: 280px;
+    background: linear-gradient(180deg, #E1EEE9 0%, #EFF3EC 55%, #DFECE7 100%);
+    border-left: 1px solid #D6E3DE;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+/* כותרת עליונה בסגנון וואטסאפ */
+.wa-contacts-top {
+    padding: 16px 18px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.wa-brand-title {
+    display: flex;
+    align-items: center;
     gap: 10px;
 }
 
-/* תמונת הלוגו של המערכת */
-.app-logo {
-    /* רוחב הלוגו */
-    width: 32px;
-    /* גובה הלוגו */
-    height: 32px;
+.wa-brand-title h2 {
+    font-size: 1.38rem;
+    font-weight: 800;
+    color: var(--ink-black);
+    letter-spacing: -0.02em;
 }
 
-/* שם המערכת בראש הדף */
-.app-name {
-    /* גודל גופן */
-    font-size: 1.15rem;
-    /* משקל עבה */
-    font-weight: 700;
-    /* צבע טקסט לבן נקי */
-    color: #ffffff;
-}
-
-/* אזור המשתמש וההגדרות בצד ימין */
-.nav-right {
-    /* סידור אופקי */
+.wa-top-actions {
     display: flex;
-    /* יישור למרכז הגובה */
     align-items: center;
-    /* רווח בין הכפתורים */
-    gap: 12px;
+    gap: 8px;
 }
 
-/* כפתור פאנל ניהול עדין */
-.nav-admin-btn {
-    /* סידור אופקי של אייקון וטקסט */
+.btn-new-chat-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: var(--ink-black);
+    color: #FFFFFF;
+    font-size: 0.92rem;
+    cursor: pointer;
     display: inline-flex;
     align-items: center;
-    /* רווח בין האייקון למלל */
-    gap: 6px;
-    /* צבע כחול בהיר */
-    color: #5288c1;
-    /* רקע שקט */
-    background: rgba(82, 136, 193, 0.12);
-    /* מסגרת דקה */
-    border: 1px solid rgba(82, 136, 193, 0.25);
-    /* ריפוד פנימי */
-    padding: 6px 12px;
-    /* פינות מעוגלות */
-    border-radius: 6px;
-    /* גודל גופן */
-    font-size: 0.8rem;
-    /* משקל עבה למחצה */
-    font-weight: 600;
-    /* ביטול קו תחתון של קישור */
-    text-decoration: none;
-    /* מעבר חלק בשינוי צבע */
-    transition: background 0.2s ease;
-}
-
-/* אפקט ריחוף על כפתור הניהול */
-.nav-admin-btn:hover {
-    /* רקע מודגש קלות */
-    background: rgba(82, 136, 193, 0.2);
-    /* צבע טקסט בהיר יותר */
-    color: #79aee4;
-}
-
-/* כפתור גלגל שיניים של הגדרות בסרגל העליון */
-.nav-icon-btn {
-    /* רוחב הכפתור */
-    width: 34px;
-    /* גובה הכפתור */
-    height: 34px;
-    /* פינות מעוגלות */
-    border-radius: 8px;
-    /* ביטול מסגרת */
-    border: 1px solid #232e3c;
-    /* רקע שקט */
-    background: #0e1621;
-    /* צבע אייקון באפור כחלחל */
-    color: #8b9bb0;
-    /* גודל אייקון */
-    font-size: 0.95rem;
-    /* מירכוז האייקון */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* סמן יד ללחיצה */
-    cursor: pointer;
-    /* מעבר חלק */
-    transition: all 0.2s ease;
-}
-
-/* אפקט ריחוף על כפתור ההגדרות */
-.nav-icon-btn:hover {
-    /* שינוי צבע לכחול בהיר */
-    color: #5288c1;
-    /* רקע מודגש מעט */
-    background: rgba(82, 136, 193, 0.12);
-    /* מסגרת כחולה עדינה */
-    border-color: rgba(82, 136, 193, 0.35);
-}
-
-/* כרטיסיית המשתמש המחובר */
-.profile-card {
-    /* סידור אופקי */
-    display: flex;
-    align-items: center;
-    /* רווח בין האווטאר לשם */
-    gap: 8px;
-    /* רקע שקט */
-    background: #0e1621;
-    /* מסגרת דקה */
-    border: 1px solid #232e3c;
-    /* ריפוד נעים */
-    padding: 4px 12px 4px 5px;
-    /* פינות מעוגלות */
-    border-radius: 8px;
-}
-
-/* עיגול האות של המשתמש */
-.profile-avatar {
-    /* רוחב קבוע */
-    width: 28px;
-    /* גובה קבוע */
-    height: 28px;
-    /* עיגול מלא */
-    border-radius: 50%;
-    /* רקע כחול עדין */
-    background: #2b5278;
-    /* צבע אות בלבן */
-    color: #ffffff;
-    /* גופן עבה */
-    font-weight: 700;
-    /* גודל גופן */
-    font-size: 0.85rem;
-    /* מירכוז האות */
-    display: flex;
-    align-items: center;
     justify-content: center;
 }
 
-/* שם המשתמש בכותרת */
-.profile-name {
-    /* גודל גופן */
-    font-size: 0.85rem;
-    /* משקל בינוני */
-    font-weight: 600;
-    /* צבע לבן */
-    color: #f1f5f9;
+.btn-new-chat-circle:hover {
+    background: #27272A;
 }
 
-/* כפתור יציאה מהחשבון */
-.nav-logout-btn {
-    /* רוחב הכפתור */
-    width: 34px;
-    /* גובה הכפתור */
-    height: 34px;
-    /* פינות מעוגלות */
-    border-radius: 8px;
-    /* ביטול מסגרת */
-    border: 1px solid #232e3c;
-    /* רקע שקט */
-    background: #0e1621;
-    /* צבע אייקון באפור */
-    color: #8b9bb0;
-    /* גודל אייקון */
+.search-top-bar {
+    padding: 0 16px 10px;
+}
+
+.search-pill-box {
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #D6E3DE;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-pill-box i {
+    color: var(--text-secondary);
     font-size: 0.9rem;
-    /* מירכוז האייקון */
+}
+
+.search-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
+    outline: none;
+}
+
+.search-input::placeholder {
+    color: var(--text-secondary);
+}
+
+.wa-filter-chips {
+    padding: 2px 16px 12px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    /* סמן יד ללחיצה */
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.wa-chip {
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid #D6E3DE;
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--text-secondary);
+    font-family: var(--font-ui);
+    font-size: 0.8rem;
+    font-weight: 500;
     cursor: pointer;
-    /* מעבר חלק */
-    transition: all 0.2s ease;
+    transition: all 0.14s ease;
 }
 
-/* אפקט ריחוף על כפתור יציאה */
-.nav-logout-btn:hover {
-    /* צבע אדמדם */
-    color: #ef5350;
-    /* רקע אדום חלש מאוד */
-    background: rgba(239, 83, 80, 0.1);
-    /* מסגרת אדמדמה */
-    border-color: rgba(239, 83, 80, 0.3);
+.wa-chip:hover {
+    background: #FFFFFF;
+    color: var(--ink-black);
 }
 
-/* גוף האפליקציה המרכזי שמחלק את המסך */
-.main-body {
-    /* תופס את שאר הגובה הפנוי */
+.wa-chip.active {
+    background: #D8F5E3;
+    border-color: #B4E8C9;
+    color: #0F5132;
+    font-weight: 600;
+}
+
+.wa-chip-plus {
+    width: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-refresh-inline {
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-refresh-inline:hover {
+    color: var(--ink-black);
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.server-dot-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.server-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--text-muted);
+}
+
+.server-dot.online { background: var(--online-green); }
+.server-dot.offline { background: var(--danger-red); }
+
+.chat-list {
     flex: 1;
-    /* פריסת שורה */
-    display: flex;
-    /* מניעת גלישה כללית */
-    overflow: hidden;
-}
-
-/* פאנל הצד של אנשי הקשר */
-.sidebar-panel {
-    /* רוחב קבוע ונוח לפאנל הצד */
-    width: 320px;
-    /* רקע כהה נקי */
-    background-color: #17212b;
-    /* קו מפריד אנכי מצד ימין */
-    border-right: 1px solid #232e3c;
-    /* סידור אנכי של החלקים */
+    overflow-y: auto;
+    padding: 4px 10px 16px;
     display: flex;
     flex-direction: column;
-    /* מניעת התכווצות */
-    flex-shrink: 0;
-    /* מניעת גלישה */
-    overflow: hidden;
+    gap: 4px;
 }
 
-/* חלק עליון של פאנל הצד */
-.sidebar-top {
-    /* פריסת שורה */
-    display: flex;
-    /* יישור למרכז */
-    align-items: center;
-    /* מרווח בין הכותרת לכפתור */
-    justify-content: space-between;
-    /* ריפוד פנימי */
-    padding: 16px 18px 12px;
-}
-
-/* כותרת רשימת ההודעות */
-.sidebar-top h2 {
-    /* גודל גופן */
-    font-size: 1.1rem;
-    /* משקל עבה */
-    font-weight: 700;
-    /* צבע טקסט בהיר */
-    color: #ffffff;
-}
-
-/* כפתור יצירת שיחה חדשה */
-.btn-create-chat {
-    /* גודל הכפתור */
-    width: 32px;
-    height: 32px;
-    /* פינות מעוגלות */
-    border-radius: 6px;
-    /* ביטול מסגרת */
-    border: none;
-    /* רקע שקוף */
-    background: transparent;
-    /* צבע אפור כחלחל */
-    color: #8b9bb0;
-    /* גודל אייקון */
-    font-size: 1rem;
-    /* סמן יד */
-    cursor: pointer;
-    /* מירכוז */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* מעבר חלק */
-    transition: all 0.2s ease;
-}
-
-/* אפקט ריחוף על כפתור שיחה חדשה */
-.btn-create-chat:hover {
-    /* צבע כחול */
-    color: #5288c1;
-    /* רקע קל */
-    background: rgba(255, 255, 255, 0.05);
-}
-
-/* תיבת שדה החיפוש */
-.search-container {
-    /* מיקום יחסי לזכוכית המגדלת */
-    position: relative;
-    /* ריפוד בצדדים ומלמטה */
-    padding: 0 16px 12px;
-}
-
-/* אייקון זכוכית מגדלת בתוך שדה החיפוש */
-.search-lens {
-    /* מיקום מוחלט משמאל */
-    position: absolute;
-    left: 28px;
-    /* מירכוז אנכי מדויק */
-    top: 38%;
-    transform: translateY(-50%);
-    /* צבע אפור שקט */
-    color: #6c7883;
-    /* גודל אייקון */
-    font-size: 0.85rem;
-    /* מניעת תפיסת לחיצות */
-    pointer-events: none;
-}
-
-/* שדה הקלדת החיפוש */
-#search-input {
-    /* רוחב מלא */
-    width: 100%;
-    /* ריפוד פנימי נוח כולל מקום לאייקון משמאל */
-    padding: 8px 12px 8px 34px;
-    /* רקע כהה מעט */
-    background: #0e1621;
-    /* מסגרת דקה */
-    border: 1px solid #232e3c;
-    /* פינות מעוגלות */
-    border-radius: 8px;
-    /* צבע טקסט בהיר */
-    color: #e5edf5;
-    /* גודל גופן */
-    font-size: 0.85rem;
-    /* מעבר חלק במסגרת */
-    transition: border-color 0.2s ease;
-}
-
-/* מצב כתיבה בתוך שדה החיפוש */
-#search-input:focus {
-    /* ביטול מסגרת ברירת מחדל */
-    outline: none;
-    /* מסגרת כחולה עדינה */
-    border-color: #5288c1;
-}
-
-/* צבע טקסט הרמז בשדה החיפוש */
-#search-input::placeholder {
-    color: #6c7883;
-}
-
-/* רשימת השיחות ואנשי הקשר */
-.chat-list {
-    /* תופס את שאר הגובה של הפאנל */
-    flex: 1;
-    /* גלילה אנכית בלבד */
-    overflow-y: auto;
-    /* ריפוד בצדדים */
-    padding: 0 8px 10px;
-}
-
-/* עיצוב פס גלילה מותאם אישית לרשימת השיחות */
-.chat-list::-webkit-scrollbar {
-    width: 4px;
-}
-
-.chat-list::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.chat-list::-webkit-scrollbar-thumb {
-    background: #232e3c;
-    border-radius: 4px;
-}
-
-/* פריט שיחה בודד ברשימה */
+/* כרטיסיית איש קשר נקייה */
 .chat-item {
-    /* פריסת שורה */
     display: flex;
-    /* יישור אנכי למרכז */
     align-items: center;
-    /* רווח בין האווטאר לפרטים */
     gap: 12px;
-    /* ריפוד פנימי נוח */
-    padding: 10px 10px;
-    /* פינות מעוגלות של הפריט */
-    border-radius: 10px;
-    /* סמן יד ללחיצה */
+    padding: 11px 12px;
+    border-radius: 14px;
     cursor: pointer;
-    /* מעבר חלק לשינוי רקע */
-    transition: background 0.15s ease;
-    /* מרווח קל בין פריטים */
-    margin-bottom: 2px;
+    transition: background 0.14s ease;
 }
 
-/* אפקט ריחוף על פריט שיחה */
 .chat-item:hover {
-    /* רקע מואר מעט */
-    background: rgba(255, 255, 255, 0.04);
+    background: #E8E5DF;
 }
 
-/* פריט שיחה פעיל שנבחר */
 .chat-item.active {
-    /* רקע כחול עמוק קלאסי כמו בטלגרם */
-    background: #2b5278;
+    background: #FFFFFF;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
 }
 
-/* עיגול האותיות של איש הקשר ברשימה */
 .chat-avatar {
-    /* מיקום יחסי לנקודת הסטטוס */
-    position: relative;
-    /* רוחב קבוע */
-    width: 42px;
-    /* גובה קבוע */
-    height: 42px;
-    /* עיגול מלא */
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    /* צבע אותיות בלבן */
-    color: #ffffff;
-    /* משקל עבה */
-    font-weight: 700;
-    /* גודל גופן */
-    font-size: 0.9rem;
-    /* מירכוז האותיות */
+    color: #FFFFFF;
+    font-size: 0.88rem;
+    font-weight: 600;
     display: flex;
     align-items: center;
     justify-content: center;
-    /* מניעת התכווצות */
+    position: relative;
     flex-shrink: 0;
 }
 
-/* צבעי רקע שונים של האווטארים */
-.avatar-blue {
-    background: #2b74b9;
-}
+.avatar-dark { background: #0F0F0F; }
+.avatar-slate { background: #475569; }
+.avatar-blue { background: #1E40AF; }
+.avatar-sage { background: #3F6212; }
 
-.avatar-purple {
-    background: #8b5cf6;
-}
-
-.avatar-green {
-    background: #10b981;
-}
-
-.avatar-amber {
-    background: #f59e0b;
-}
-
-/* נקודה ירוקה קטנה לציון איש קשר מחובר */
 .status-dot {
-    /* מיקום מוחלט בפינה הימנית התחתונה */
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    /* רוחב הנקודה */
     width: 10px;
-    /* גובה הנקודה */
     height: 10px;
-    /* עיגול מלא */
     border-radius: 50%;
-    /* רקע ירוק נקי */
-    background-color: #4fae4e;
-    /* מסגרת קטנה להפרדה מהאווטאר */
-    border: 2px solid #17212b;
+    background: var(--online-green);
+    border: 2px solid #FFFFFF;
+    position: absolute;
+    bottom: 0;
+    left: 0;
 }
 
-/* פרטי השיחה לצד האווטאר */
 .chat-details {
-    /* תופס את שאר הרוחב */
     flex: 1;
-    /* מניעת חריגה */
-    overflow: hidden;
+    min-width: 0;
 }
 
-/* שורה עליונה של שם ושעת ההודעה */
 .chat-title-row {
-    /* פריסת שורה */
     display: flex;
-    /* מרווח בין השם לשעה */
-    justify-content: space-between;
-    /* יישור למרכז */
     align-items: center;
-    /* מרווח קל מלמטה */
+    justify-content: space-between;
     margin-bottom: 3px;
 }
 
-/* שם איש הקשר ברשימה */
 .chat-name {
-    /* גודל גופן */
-    font-size: 0.9rem;
-    /* משקל עבה למחצה */
+    font-size: 0.92rem;
     font-weight: 600;
-    /* צבע לבן */
-    color: #ffffff;
-    /* חיתוך טקסט ארוך */
+    color: var(--ink-black);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-/* שעת ההודעה האחרונה */
 .chat-time {
-    /* גודל גופן קטן */
-    font-size: 0.72rem;
-    /* צבע אפור כחלחל */
-    color: #708499;
-    /* מניעת התכווצות */
-    flex-shrink: 0;
+    font-size: 0.7rem;
+    color: var(--text-muted);
 }
 
-/* צבע השעה כשהשיחה פעילה */
-.chat-item.active .chat-time {
-    color: #c0d6ec;
-}
-
-/* שורה תחתונה של תקציר ההודעה ותג */
-.chat-subtitle-row {
-    /* פריסת שורה */
+.chat-sub-row {
     display: flex;
-    /* מרווח בין התקציר לתג */
+    align-items: center;
     justify-content: space-between;
-    /* יישור למרכז */
-    align-items: center;
-}
-
-/* תקציר ההודעה האחרונה */
-.chat-preview {
-    /* גודל גופן */
-    font-size: 0.8rem;
-    /* צבע אפור */
-    color: #7e8c99;
-    /* חיתוך טקסט ארוך */
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    /* תופס מקום */
-    flex: 1;
-}
-
-/* צבע תקציר ההודעה כשהשיחה פעילה */
-.chat-item.active .chat-preview {
-    color: #e5edf5;
-}
-
-/* תגית ספירת הודעות חדשות שלא נקראו */
-.unread-pill {
-    /* גודל מינימלי */
-    min-width: 18px;
-    height: 18px;
-    /* עיגול מלא */
-    border-radius: 9px;
-    /* רקע כחול עדין */
-    background: #5288c1;
-    /* צבע מספר בלבן */
-    color: #ffffff;
-    /* גודל מספר קטן */
-    font-size: 0.65rem;
-    /* משקל עבה */
-    font-weight: 700;
-    /* מירכוז המספר */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* ריפוד קל */
-    padding: 0 4px;
-}
-
-/* צבע תג ההודעות כשהשיחה פעילה */
-.chat-item.active .unread-pill {
-    background: #ffffff;
-    color: #2b5278;
-}
-
-/* חלון השיחה הראשי מימין */
-.chat-window {
-    /* תופס את שאר הרוחב הגדול של המסך */
-    flex: 1;
-    /* סידור אנכי של כותרת הודעות ושדה הקלדה */
-    display: flex;
-    flex-direction: column;
-    /* רקע כהה קלאסי ונקי */
-    background-color: #0e1621;
-    /* מניעת גלישה כללית */
-    overflow: hidden;
-}
-
-/* כותרת עליונה של חלון השיחה הנוכחי */
-.chat-header {
-    /* גובה קבוע */
-    height: 56px;
-    /* פריסת שורה */
-    display: flex;
-    /* יישור למרכז הגובה */
-    align-items: center;
-    /* רווח בין הצדדים */
-    justify-content: space-between;
-    /* ריפוד פנימי */
-    padding: 0 20px;
-    /* רקע זהה לפאנל העליון */
-    background: #17212b;
-    /* גבול תחתון עדין */
-    border-bottom: 1px solid #232e3c;
-    /* מניעת התכווצות */
-    flex-shrink: 0;
-}
-
-/* פרטי איש הקשר בכותרת השיחה */
-.contact-header-info {
-    /* סידור אופקי */
-    display: flex;
-    /* יישור למרכז */
-    align-items: center;
-    /* רווח בין האווטאר לשם */
-    gap: 12px;
-}
-
-/* אווטאר איש הקשר בכותרת */
-.header-avatar {
-    /* רוחב קבוע */
-    width: 38px;
-    /* גובה קבוע */
-    height: 38px;
-    /* עיגול מלא */
-    border-radius: 50%;
-    /* צבע אותיות בלבן */
-    color: #ffffff;
-    /* משקל עבה */
-    font-weight: 700;
-    /* גודל גופן */
-    font-size: 0.85rem;
-    /* מירכוז */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* שם איש הקשר בכותרת */
-.header-name {
-    /* גודל גופן */
-    font-size: 0.95rem;
-    /* משקל עבה */
-    font-weight: 600;
-    /* צבע לבן */
-    color: #ffffff;
-}
-
-/* שורת סטטוס זמינות בכותרת */
-.header-status {
-    /* גודל גופן קטן */
-    font-size: 0.75rem;
-    /* צבע כחול עדין */
-    color: #5288c1;
-}
-
-/* כפתורי פעולה בראש חלון השיחה */
-.header-tools {
-    /* פריסת שורה */
-    display: flex;
-    /* רווח בין הכפתורים */
     gap: 6px;
 }
 
-/* כפתור כלי עבודה בכותרת */
-.tool-btn {
-    /* רוחב וגובה שווים */
-    width: 34px;
-    height: 34px;
-    /* פינות מעוגלות */
-    border-radius: 6px;
-    /* ביטול מסגרת */
-    border: none;
-    /* רקע שקוף */
-    background: transparent;
-    /* צבע אפור כחלחל */
-    color: #8b9bb0;
-    /* גודל אייקון */
-    font-size: 0.9rem;
-    /* סמן יד */
-    cursor: pointer;
-    /* מירכוז */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* מעבר חלק */
-    transition: all 0.2s ease;
-}
-
-/* אפקט ריחוף על כפתורי הכלים */
-.tool-btn:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.06);
-}
-
-/* אזור גלילת ההודעות בשיחה */
-.messages-flow {
-    /* תופס את שאר השטח הפנוי */
-    flex: 1;
-    /* גלילה אנכית */
-    overflow-y: auto;
-    /* ריפוד מסביב לבועות */
-    padding: 20px 24px;
-    /* סידור אנכי של שורות ההודעה */
-    display: flex;
-    flex-direction: column;
-    /* רווח בין בועה לבועה */
-    gap: 8px;
-}
-
-/* פס גלילה מותאם אישית לאזור ההודעות */
-.messages-flow::-webkit-scrollbar {
-    width: 4px;
-}
-
-.messages-flow::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.messages-flow::-webkit-scrollbar-thumb {
-    background: #232e3c;
-    border-radius: 4px;
-}
-
-/* תגית תאריך פשוטה במרכז השיחה */
-.date-badge {
-    /* מירכוז התגית */
-    display: flex;
-    justify-content: center;
-    /* מרווחים למעלה ולמטה */
-    margin: 8px 0;
-}
-
-/* עיצוב הטקסט בתוך תגית התאריך */
-.date-badge span {
-    /* רקע כהה שקט */
-    background: rgba(0, 0, 0, 0.3);
-    /* צבע טקסט אפור בהיר */
-    color: #8b9bb0;
-    /* גודל גופן קטן */
-    font-size: 0.72rem;
-    /* משקל בינוני */
-    font-weight: 500;
-    /* ריפוד עדין */
-    padding: 3px 12px;
-    /* פינות מעוגלות של התגית */
-    border-radius: 12px;
-}
-
-/* שורת מעטפת לבועת הודעה */
-.msg-row {
-    /* פריסת שורה */
-    display: flex;
-    /* רוחב מלא */
-    width: 100%;
-}
-
-/* הודעה נכנסת מיושרת לשמאל */
-.msg-row.incoming {
-    justify-content: flex-start;
-}
-
-/* הודעה יוצאת מיושרת לימין */
-.msg-row.outgoing {
-    justify-content: flex-end;
-}
-
-/* גוף בועת ההודעה */
-.msg-bubble {
-    /* רוחב מרבי של הבועה */
-    max-width: 65%;
-    /* ריפוד פנימי קומפקטי ונקי */
-    padding: 7px 11px 7px 13px;
-    /* פינות מעוגלות קלאסיות */
-    border-radius: 10px;
-    /* גודל גופן */
-    font-size: 0.9rem;
-    /* גובה שורה נוח */
-    line-height: 1.4;
-    /* פריסה שמאפשרת לטקסט ולשעה לשבת באותה שורה */
-    display: inline-flex;
-    /* מעבר שורה כשהטקסט ארוך */
-    flex-wrap: wrap;
-    /* יישור אנכי לחלק התחתון של השורה */
-    align-items: flex-end;
-    /* רווח עדין בין הטקסט לשעה */
-    gap: 8px;
-    /* צל קל מתחת לבועה */
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-}
-
-/* עיצוב בועת הודעה נכנסת */
-.msg-row.incoming .msg-bubble {
-    /* רקע כהה אלגנטי */
-    background: #182533;
-    /* צבע טקסט בהיר וקריא */
-    color: #f5f5f5;
-    /* פינה תחתונה שמאלית חדה */
-    border-bottom-left-radius: 2px;
-}
-
-/* עיצוב בועת הודעה יוצאת */
-.msg-row.outgoing .msg-bubble {
-    /* רקע כחול קלאסי כמו בטלגרם */
-    background: #2b5278;
-    /* צבע טקסט לבן */
-    color: #ffffff;
-    /* פינה תחתונה ימנית חדה */
-    border-bottom-right-radius: 2px;
-}
-
-/* טקסט ההודעה בבועה */
-.msg-text {
-    /* שבירת מילים ארוכות */
-    word-break: break-word;
-}
-
-/* אזור שעת ההודעה והאישורים באותה שורה */
-.msg-meta {
-    /* פריסת שורה */
-    display: inline-flex;
-    /* יישור אנכי למרכז הגובה */
-    align-items: center;
-    /* רווח בין השעה לסימון הוי */
-    gap: 3px;
-    /* דחיפה אוטומטית לקצה */
-    margin-left: auto;
-    /* מניעת שבירת שורה לשעה ולוי */
+.chat-preview {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
     white-space: nowrap;
-    /* מניעת התכווצות */
-    flex-shrink: 0;
-}
-
-/* טקסט השעה המדויקת */
-.msg-time-text {
-    /* גודל גופן קטן ועדין */
-    font-size: 0.68rem;
-    /* צבע אפור כחלחל רגוע */
-    color: #a0b0c0;
-}
-
-/* סימון וי כפול של הודעה שנקראה בסגנון וואטסאפ */
-.read-receipt {
-    /* תצוגה מיושרת עם האייקון */
-    display: inline-flex;
-    /* יישור אנכי למרכז */
-    align-items: center;
-    /* צבע תכלת מובהק של אישור קריאה כמו בוואטסאפ */
-    color: #53bdeb;
-    /* מרווח קל משמאל לשעה */
-    margin-left: 3px;
-}
-
-/* אייקון וי כפול וקטורי בסגנון וואטסאפ */
-.wa-check-svg {
-    /* תצוגה בשורה */
-    display: inline-block;
-    /* יישור אנכי מדויק לשורת הטקסט והשעה */
-    vertical-align: middle;
-    /* רוחב האייקון */
-    width: 17px;
-    /* גובה האייקון */
-    height: 12px;
-}
-
-/* שורת הקלדת ההודעה בתחתית חלון השיחה */
-.chat-input-area {
-    /* פריסת שורה */
-    display: flex;
-    /* יישור למרכז הגובה */
-    align-items: center;
-    /* רווח בין הרכיבים */
-    gap: 10px;
-    /* ריפוד פנימי */
-    padding: 12px 20px;
-    /* רקע זהה לפאנל העליון */
-    background: #17212b;
-    /* גבול עליון עדין */
-    border-top: 1px solid #232e3c;
-    /* מניעת התכווצות */
-    flex-shrink: 0;
-}
-
-/* כפתור צירוף קובץ בשורת ההקלדה */
-.input-action-btn {
-    /* גודל הכפתור */
-    width: 36px;
-    height: 36px;
-    /* פינות מעוגלות */
-    border-radius: 8px;
-    /* ביטול מסגרת */
-    border: none;
-    /* רקע שקוף */
-    background: transparent;
-    /* צבע אפור כחלחל */
-    color: #8b9bb0;
-    /* גודל אייקון */
-    font-size: 1.05rem;
-    /* סמן יד ללחיצה */
-    cursor: pointer;
-    /* מירכוז */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* מעבר חלק */
-    transition: all 0.2s ease;
-    /* מניעת התכווצות */
-    flex-shrink: 0;
-}
-
-/* אפקט ריחוף על כפתור צירוף קובץ */
-.input-action-btn:hover {
-    color: #5288c1;
-    background: rgba(255, 255, 255, 0.05);
-}
-
-/* שדה הקלדת ההודעה הפשוט והנוח */
-.input-box {
-    /* תופס את שאר הרוחב */
-    flex: 1;
-    /* ריפוד פנימי נוח */
-    padding: 10px 14px;
-    /* רקע כהה שקט */
-    background: #0e1621;
-    /* מסגרת דקה */
-    border: 1px solid #232e3c;
-    /* פינות מעוגלות */
-    border-radius: 8px;
-    /* צבע טקסט בהיר וברור */
-    color: #e5edf5;
-    /* גודל גופן */
-    font-size: 0.9rem;
-    /* מעבר חלק למסגרת */
-    transition: border-color 0.2s ease;
-}
-
-/* מצב כתיבה בתוך שדה ההקלדה */
-.input-box:focus {
-    /* ביטול מסגרת רגילה */
-    outline: none;
-    /* מסגרת כחולה עדינה */
-    border-color: #5288c1;
-}
-
-/* טקסט הרמז בשדה ההקלדה */
-.input-box::placeholder {
-    color: #6c7883;
-}
-
-/* כפתור שליחה עגול בכחול נקי */
-.send-btn {
-    /* רוחב וגובה עגולים */
-    width: 38px;
-    height: 38px;
-    /* עיגול מושלם */
-    border-radius: 50%;
-    /* ביטול מסגרת */
-    border: none;
-    /* צבע כחול קלאסי */
-    background: #5288c1;
-    /* צבע אייקון בלבן */
-    color: #ffffff;
-    /* גודל אייקון */
-    font-size: 0.95rem;
-    /* מירכוז האייקון */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* סמן יד ללחיצה */
-    cursor: pointer;
-    /* מעבר חלק */
-    transition: all 0.2s ease;
-    /* מניעת התכווצות */
-    flex-shrink: 0;
-}
-
-/* אפקט ריחוף על כפתור השליחה */
-.send-btn:hover {
-    /* כחול מודגש מעט בריחוף */
-    background: #6298d1;
-    /* הגדלה קלה */
-    transform: scale(1.05);
-}
-
-/* אפקט לחיצה על כפתור השליחה */
-.send-btn:active {
-    /* התכווצות קלה */
-    transform: scale(0.96);
-}
-
-/* רקע כהה מטושטש מסביב לחלון ההגדרות */
-.settings-modal-backdrop {
-    /* מיקום קבוע על כל המסך */
-    position: fixed;
-    top: 0;
-    left: 0;
-    /* רוחב וגובה מלאים */
-    width: 100vw;
-    height: 100vh;
-    /* צבע רקע שחור חצי שקוף */
-    background-color: rgba(0, 0, 0, 0.65);
-    /* טשטוש עדין של הרקע מאחור */
-    backdrop-filter: blur(3px);
-    /* שכבה עליונה ביותר */
-    z-index: 999;
-    /* מירכוז חלון ההגדרות באמצע המסך */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* קופסת חלון ההגדרות המרכזית */
-.settings-dialog {
-    /* רוחב מרבי של חלון ההגדרות */
-    width: 90%;
-    max-width: 440px;
-    /* רקע כהה תואם */
-    background-color: #17212b;
-    /* מסגרת עדינה */
-    border: 1px solid #232e3c;
-    /* פינות מעוגלות */
-    border-radius: 14px;
-    /* צל רך מסביב לחלון */
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    /* סידור אנכי */
-    display: flex;
-    flex-direction: column;
-    /* מניעת גלישה */
     overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-/* כותרת עליונה של חלון ההגדרות */
-.settings-header {
-    /* פריסת שורה */
-    display: flex;
-    /* יישור למרכז */
-    align-items: center;
-    /* מרווח בין הכותרת לכפתור סגירה */
-    justify-content: space-between;
-    /* ריפוד פנימי */
-    padding: 16px 20px;
-    /* גבול תחתון עדין */
-    border-bottom: 1px solid #232e3c;
+.mini-check {
+    font-size: 0.68rem;
+    color: var(--online-green);
 }
 
-/* כותרת הטקסט בהגדרות */
-.settings-header h3 {
-    /* גודל גופן */
-    font-size: 1.1rem;
-    /* משקל עבה */
+.unread-badge {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--online-green);
+    color: #FFFFFF;
+    font-size: 0.7rem;
     font-weight: 700;
-    /* צבע לבן */
-    color: #ffffff;
-}
-
-/* כפתור איקס לסגירת ההגדרות */
-.settings-close-btn {
-    /* רוחב וגובה */
-    width: 30px;
-    height: 30px;
-    /* פינות מעוגלות */
-    border-radius: 6px;
-    /* ביטול מסגרת */
-    border: none;
-    /* רקע שקוף */
-    background: transparent;
-    /* צבע אפור כחלחל */
-    color: #8b9bb0;
-    /* גודל אייקון */
-    font-size: 1.1rem;
-    /* סמן יד */
-    cursor: pointer;
-    /* מירכוז */
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    /* מעבר חלק */
-    transition: all 0.2s ease;
 }
 
-/* אפקט ריחוף על כפתור הסגירה */
-.settings-close-btn:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.08);
+.fav-star-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    cursor: pointer;
+    padding: 2px 4px;
+    transition: color 0.14s ease;
 }
 
-/* גוף תוכן ההגדרות */
-.settings-content {
-    /* ריפוד פנימי */
-    padding: 18px 20px;
-    /* סידור אנכי של הכרטיסיות */
+.fav-star-btn.active {
+    color: #F59E0B;
+}
+
+.new-chat-list {
+    max-height: 280px;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
-    /* רווח בין כרטיסייה לכרטיסייה */
-    gap: 14px;
+    gap: 6px;
 }
 
-/* כרטיסיית הגדרה בודדת */
-.settings-card {
-    /* רקע כהה מעט */
-    background: #0e1621;
-    /* מסגרת דקה */
-    border: 1px solid #232e3c;
-    /* פינות מעוגלות */
-    border-radius: 10px;
-    /* ריפוד פנימי */
-    padding: 14px;
-}
-
-/* כותרת קטנה לכרטיסייה */
-.card-headline {
-    /* גודל גופן קטן */
-    font-size: 0.75rem;
-    /* משקל עבה למחצה */
+.new-chat-user-row {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--border-hairline);
+    border-radius: 12px;
+    background: #F8FAFC;
+    color: var(--ink-black);
+    font-family: var(--font-ui);
+    font-size: 0.88rem;
     font-weight: 600;
-    /* צבע כחול אפור */
-    color: #5288c1;
-    /* אותיות גדולות באנגלית */
-    text-transform: uppercase;
-    /* מרווח קל בין אותיות */
-    letter-spacing: 0.5px;
-    /* מרווח קל מלמטה */
-    margin-bottom: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: right;
 }
 
-/* שורת תצוגת הפרופיל */
-.profile-preview-row {
-    /* פריסת שורה */
+.new-chat-user-row:hover {
+    background: #EEF2F6;
+}
+
+/* עמודה שלישית של השיחה תופסת 60 אחוז מהמסך */
+.chat-col {
+    width: 60%;
+    flex: 1;
+    background: var(--chat-bg);
     display: flex;
-    /* יישור למרכז */
+    flex-direction: column;
+    min-width: 0;
+}
+
+.chat-header {
+    height: 64px;
+    padding: 0 24px;
+    background: var(--shell-bg);
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex;
     align-items: center;
-    /* רווח בין האווטאר לטקסט */
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+.header-peer {
+    display: flex;
+    align-items: center;
     gap: 12px;
 }
 
-/* אווטאר גדול בחלון ההגדרות */
-.profile-avatar-large {
-    /* רוחב קבוע */
-    width: 44px;
-    /* גובה קבוע */
-    height: 44px;
-    /* עיגול מלא */
+.header-avatar {
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    /* רקע כחול עמוק */
-    background: #2b5278;
-    /* צבע אותיות בלבן */
-    color: #ffffff;
-    /* גופן עבה */
-    font-weight: 700;
-    /* גודל גופן */
-    font-size: 1.1rem;
-    /* מירכוז */
+    color: #FFFFFF;
+    font-size: 0.85rem;
+    font-weight: 600;
     display: flex;
     align-items: center;
     justify-content: center;
-    /* מניעת התכווצות */
+}
+
+.header-name {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--ink-black);
+}
+
+.header-status {
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.header-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--online-green);
+}
+
+.header-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-header-tool {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-soft);
+    background: #FFFFFF;
+    color: var(--text-secondary);
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+}
+
+.btn-header-tool:hover {
+    color: var(--ink-black);
+    border-color: #CBD5E1;
+}
+
+.btn-header-tool.matrix-on {
+    background: var(--ink-black);
+    border-color: var(--ink-black);
+    color: #FFFFFF;
+}
+
+.btn-header-tool.danger:hover {
+    color: var(--danger-red);
+    border-color: #FCA5A5;
+    background: #FEF2F2;
+}
+
+/* בורר שפות אמיתי עם חיפוש */
+.lang-picker-wrap {
+    position: relative;
+}
+
+.lang-dropdown-card {
+    position: absolute;
+    top: 42px;
+    left: 0;
+    width: 250px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-hairline);
+    border-radius: 16px;
+    padding: 10px;
+    box-shadow: 0 16px 42px rgba(15, 23, 42, 0.14);
+    z-index: 600;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.lang-search-input {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border-soft);
+    background: #F8FAFC;
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    outline: none;
+}
+
+.lang-search-input:focus {
+    background: #FFFFFF;
+    border-color: var(--ink-black);
+}
+
+.lang-list-scroll {
+    max-height: 240px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.lang-option-btn {
+    width: 100%;
+    padding: 7px 10px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 0.82rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: right;
+}
+
+.lang-option-btn:hover {
+    background: #F1F5F9;
+}
+
+.lang-option-btn.active {
+    background: var(--ink-black);
+    color: #FFFFFF;
+}
+
+.lang-native {
+    font-size: 0.74rem;
+    opacity: 0.7;
+}
+
+/* אזור הצגת ההודעות עם תבנית נקודות עדינה */
+.messages-flow {
+    flex: 1;
+    padding: 22px 28px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background-image: radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+    background-size: 22px 22px;
+}
+
+.date-badge {
+    display: flex;
+    justify-content: center;
+    margin: 4px 0 10px;
+}
+
+.date-badge span {
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-soft);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.msg-group {
+    display: flex;
+    flex-direction: column;
+    max-width: 68%;
+    position: relative;
+}
+
+/* סרגל פעולות ותגובות אימוגי במעבר עכבר על הודעה */
+.msg-hover-bar {
+    position: absolute;
+    top: -16px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    padding: 2px 6px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease;
+    z-index: 20;
+}
+
+.msg-group.outgoing .msg-hover-bar {
+    left: 6px;
+}
+
+.msg-group.incoming .msg-hover-bar {
+    right: 6px;
+}
+
+.msg-group:hover .msg-hover-bar {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.hover-action-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    padding: 3px 5px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.hover-action-btn:hover {
+    background: #F1F5F9;
+    color: var(--ink-black);
+}
+
+/* בלוק ציטוט בתוך הבועה */
+.msg-quote-box {
+    padding: 5px 9px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    line-height: 1.35;
+    margin-bottom: 3px;
+    border-right: 3px solid var(--online-green);
+    background: rgba(255, 255, 255, 0.12);
+    opacity: 0.92;
+}
+
+.msg-group.incoming .msg-quote-box {
+    border-right-color: var(--ink-black);
+    background: rgba(15, 23, 42, 0.06);
+}
+
+/* תגיות אימוגי מתחת לבועה */
+.msg-reactions-row {
+    display: flex;
+    gap: 4px;
+    margin-top: 3px;
+    flex-wrap: wrap;
+}
+
+.reaction-pill {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-soft);
+    font-size: 0.74rem;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    cursor: pointer;
+}
+
+/* סרגל ציטוט מעל שורת ההקלדה */
+.reply-preview-bar {
+    margin-bottom: 8px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: #F8FAFC;
+    border: 1px solid var(--border-soft);
+    border-right: 3px solid var(--ink-black);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.reply-preview-text {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.btn-cancel-reply {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+/* הודעות יוצאות בצד שמאל בצבע שחור יוקרתי */
+.msg-group.outgoing {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+
+/* הודעות נכנסות בצד ימין בצבע אפור-לבן רך */
+.msg-group.incoming {
+    align-self: flex-start;
+    align-items: flex-start;
+}
+
+.msg-group.outgoing .msg-bubble {
+    background: var(--ink-black);
+    color: #FFFFFF;
+    padding: 10px 15px 8px;
+    border-radius: 18px;
+    border-top-left-radius: 4px;
+    font-size: 0.93rem;
+    line-height: 1.55;
+    box-shadow: 0 3px 10px rgba(15, 15, 15, 0.12);
+    word-break: break-word;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 96px;
+}
+
+.msg-group.incoming .msg-bubble {
+    background: var(--incoming-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--border-soft);
+    padding: 10px 15px 8px;
+    border-radius: 18px;
+    border-top-right-radius: 4px;
+    font-size: 0.93rem;
+    line-height: 1.55;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    word-break: break-word;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 96px;
+}
+
+.msg-body-text {
+    white-space: pre-wrap;
+    unicode-bidi: plaintext;
+}
+
+.msg-body-text[dir="rtl"] { text-align: right; }
+.msg-body-text[dir="ltr"] { text-align: left; }
+
+.inline-code {
+    font-family: var(--font-mono);
+    font-size: 0.82em;
+    background: rgba(148, 163, 184, 0.22);
+    padding: 1px 6px;
+    border-radius: 5px;
+}
+
+.msg-cipher-view {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    line-height: 1.45;
+    word-break: break-all;
+}
+
+.stego-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.stego-msg-img {
+    max-width: 230px;
+    border-radius: 10px;
+}
+
+.btn-decode-stego {
+    align-self: flex-start;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border-soft);
+    background: #FFFFFF;
+    color: var(--ink-black);
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.msg-sub-meta {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    font-size: 0.68rem;
+    opacity: 0.72;
+}
+
+.msg-trans-toggle {
+    background: none;
+    border: none;
+    color: inherit;
+    font-family: var(--font-ui);
+    font-size: 0.68rem;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+}
+
+.ttl-countdown {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #FEF3C7;
+    color: var(--amber-ttl);
+    font-weight: 600;
+}
+
+.read-receipt {
+    display: inline-flex;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.68);
+}
+
+.read-receipt.read {
+    color: #4ADE80;
+}
+
+.wa-check-svg {
+    width: 14px;
+    height: 10px;
+}
+
+/* שורת הקלדה צפה ומעוגלת בתחתית */
+.chat-composer-wrap {
+    padding: 10px 24px 18px;
+    background: var(--chat-bg);
+    position: relative;
+}
+
+.wa-attach-menu {
+    position: absolute;
+    bottom: 78px;
+    right: 24px;
+    width: 276px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-hairline);
+    border-radius: 18px;
+    padding: 10px;
+    box-shadow: 0 14px 40px rgba(15, 23, 42, 0.12);
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.wa-menu-item {
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--ink-black);
+    font-family: var(--font-ui);
+    font-size: 0.86rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: right;
+    white-space: nowrap;
+    transition: background 0.14s ease;
+}
+
+.wa-menu-item:hover {
+    background: #F3F4F6;
+}
+
+.wa-menu-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #F3F4F6;
+    color: var(--ink-black);
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.14s ease;
+}
+
+.wa-menu-item:hover .wa-menu-icon {
+    background: var(--ink-black);
+    color: #FFFFFF;
+}
+
+.wa-timer-pills {
+    display: flex;
+    gap: 6px;
+    padding: 4px 56px 6px 10px;
+    flex-wrap: nowrap;
+}
+
+.wa-timer-opt {
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border-soft);
+    background: #F9FAFB;
+    color: var(--text-secondary);
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.wa-timer-opt.active {
+    background: var(--ink-black);
+    border-color: var(--ink-black);
+    color: #FFFFFF;
+}
+
+.active-ttl-pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #FEF3C7;
+    color: var(--amber-ttl);
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.doc-msg-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: rgba(148, 163, 184, 0.14);
+    min-width: 210px;
+}
+
+.doc-msg-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--ink-black);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
 }
 
-/* שם המשתמש בחלון ההגדרות */
-.settings-username {
-    /* גודל גופן */
-    font-size: 0.95rem;
-    /* משקל עבה */
-    font-weight: 600;
-    /* צבע לבן */
-    color: #ffffff;
-}
+.doc-msg-info { flex: 1; min-width: 0; }
+.doc-msg-name { font-size: 0.82rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-msg-size { font-size: 0.7rem; opacity: 0.75; }
+.doc-dl-btn { padding: 4px 9px; border-radius: 6px; background: #FFFFFF; color: var(--ink-black); font-size: 0.72rem; font-weight: 600; text-decoration: none; border: 1px solid var(--border-soft); }
 
-/* אימייל המשתמש בחלון ההגדרות */
-.settings-usermail {
-    /* גודל גופן קטן */
-    font-size: 0.78rem;
-    /* צבע אפור כחלחל */
-    color: #708499;
-}
-
-/* שורת הגדרה פנימית בכרטיסייה */
-.setting-item-row {
-    /* פריסת שורה */
+.chat-input-pill {
+    height: 54px;
+    padding: 0 14px 0 8px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
     display: flex;
-    /* יישור למרכז */
     align-items: center;
-    /* מרווח בין המידע לפעולה */
-    justify-content: space-between;
-    /* ריפוד אנכי */
-    padding: 8px 0;
-    /* גבול תחתון עדין בין הפריטים */
-    border-bottom: 1px solid rgba(35, 46, 60, 0.6);
+    gap: 10px;
 }
 
-/* ביטול הגבול התחתון לפריט האחרון */
-.setting-item-row:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-}
-
-/* אזור הטקסטים של ההגדרה */
-.setting-info {
-    /* סידור אנכי */
-    display: flex;
-    flex-direction: column;
-}
-
-/* שם ההגדרה */
-.setting-label {
-    /* גודל גופן */
-    font-size: 0.85rem;
-    /* משקל עבה למחצה */
-    font-weight: 600;
-    /* צבע לבן */
-    color: #e5edf5;
-}
-
-/* תיאור ההגדרה */
-.setting-desc {
-    /* גודל גופן קטן */
-    font-size: 0.72rem;
-    /* צבע אפור */
-    color: #708499;
-}
-
-/* תגית ירוקה לסטטוס פעיל */
-.setting-badge-green {
-    /* גודל גופן קטן */
-    font-size: 0.72rem;
-    /* משקל עבה */
-    font-weight: 600;
-    /* צבע ירוק */
-    color: #4fae4e;
-    /* רקע ירוק עדין */
-    background: rgba(79, 174, 78, 0.12);
-    /* מסגרת ירוקה דקה */
-    border: 1px solid rgba(79, 174, 78, 0.25);
-    /* ריפוד פנימי */
-    padding: 3px 8px;
-    /* פינות מעוגלות */
-    border-radius: 6px;
-}
-
-/* כפתור קישור פשוט לשינוי סיסמה */
-.setting-link-btn {
-    /* גודל גופן קטן */
-    font-size: 0.75rem;
-    /* משקל עבה למחצה */
-    font-weight: 600;
-    /* צבע כחול */
-    color: #5288c1;
-    /* רקע שקט */
-    background: rgba(82, 136, 193, 0.1);
-    /* מסגרת דקה */
-    border: 1px solid rgba(82, 136, 193, 0.25);
-    /* ביטול קו תחתון */
-    text-decoration: none;
-    /* ריפוד פנימי */
-    padding: 4px 10px;
-    /* פינות מעוגלות */
-    border-radius: 6px;
-    /* מעבר חלק */
-    transition: background 0.2s ease;
-}
-
-/* אפקט ריחוף על כפתור קישור */
-.setting-link-btn:hover {
-    background: rgba(82, 136, 193, 0.2);
-    color: #79aee4;
-}
-
-/* אזור תחתון של חלון ההגדרות */
-.settings-footer {
-    /* ריפוד פנימי */
-    padding: 12px 20px 16px;
-    /* פריסת שורה */
-    display: flex;
-    /* הצמדה לימין */
-    justify-content: flex-end;
-    /* גבול עליון עדין */
-    border-top: 1px solid #232e3c;
-}
-
-/* כפתור סיום וסגירה */
-.btn-settings-done {
-    /* ריפוד פנימי */
-    padding: 8px 18px;
-    /* פינות מעוגלות */
-    border-radius: 8px;
-    /* ביטול מסגרת */
+.btn-pill-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
     border: none;
-    /* רקע כחול קלאסי */
-    background: #5288c1;
-    /* צבע טקסט בלבן */
-    color: #ffffff;
-    /* גודל גופן */
-    font-size: 0.85rem;
-    /* משקל עבה למחצה */
-    font-weight: 600;
-    /* סמן יד ללחיצה */
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.96rem;
     cursor: pointer;
-    /* מעבר חלק */
-    transition: background 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
-/* אפקט ריחוף על כפתור הסיום */
-.btn-settings-done:hover {
-    background: #6298d1;
+.btn-pill-icon:hover {
+    background: #F1F5F9;
+    color: var(--ink-black);
+}
+
+.msg-input-field {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 0.92rem;
+    outline: none;
+}
+
+.msg-input-field::placeholder {
+    color: var(--text-muted);
+}
+
+.btn-send-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: var(--ink-black);
+    color: #FFFFFF;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.14s ease;
+}
+
+.btn-send-circle:hover {
+    transform: scale(1.05);
+}
+
+.btn-send-circle.recording {
+    background: var(--danger-red);
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
+}
+
+/* לוח אימוגים צף מעל שורת ההקלדה */
+.emoji-picker-card {
+    position: absolute;
+    bottom: 78px;
+    right: 68px;
+    width: 248px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-hairline);
+    border-radius: 16px;
+    padding: 10px;
+    box-shadow: 0 14px 40px rgba(15, 23, 42, 0.12);
+    z-index: 500;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+.emoji-cell-btn {
+    height: 38px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: background 0.12s ease;
+}
+
+.emoji-cell-btn:hover {
+    background: #F1F5F9;
+}
+
+/* חיווי הקלטה קולית חיה בתוך שורת ההקלדה */
+.voice-rec-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #FEF2F2;
+    color: var(--danger-red);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.voice-rec-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--danger-red);
+}
+
+.voice-audio-player {
+    width: 230px;
+    height: 36px;
+    outline: none;
+}
+
+/* חלונות מודאליים ושער אימות אטום */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 410px;
+    background: #FFFFFF;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+}
+
+.modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.modal-head h3 { font-size: 1rem; font-weight: 700; }
+
+.modal-field {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-soft);
+    background: #F8FAFC;
+    font-family: var(--font-ui);
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    outline: none;
+}
+
+.modal-primary-btn {
+    width: 100%;
+    height: 42px;
+    border-radius: 10px;
+    border: none;
+    background: var(--ink-black);
+    color: #FFFFFF;
+    font-family: var(--font-ui);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.chat-gate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: var(--outer-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.chat-gate-card {
+    width: 100%;
+    max-width: 410px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-hairline);
+    border-radius: 22px;
+    padding: 34px 30px;
+    text-align: center;
+    color: var(--ink-black);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.12);
+}
+
+.chat-gate-brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 1.15rem; font-weight: 800; color: var(--ink-black); }
+.chat-gate-card h2 { font-size: 1.32rem; font-weight: 700; margin-bottom: 8px; color: var(--ink-black); }
+.chat-gate-sub { font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 14px; }
+.chat-gate-email { color: var(--ink-black); }
+
+.chat-gate-timer {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: #F3F4F6;
+    border: 1px solid var(--border-soft);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+.chat-gate-msg {
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    margin-bottom: 14px;
+    background: #F9FAFB;
+    border: 1px solid var(--border-soft);
+    color: var(--text-secondary);
+}
+
+.chat-gate-msg.error { color: var(--danger-red); }
+.chat-gate-msg.success { color: var(--ink-black); }
+
+.chat-gate-boxes {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.chat-gate-digit {
+    width: 46px;
+    height: 52px;
+    border-radius: 12px;
+    border: 1px solid #D1D5DB;
+    background: #F9FAFB;
+    color: var(--ink-black);
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+}
+
+.chat-gate-digit:focus {
+    background: #FFFFFF;
+    border-color: var(--ink-black);
+    box-shadow: 0 0 0 3px rgba(15, 15, 15, 0.1);
+}
+
+.chat-gate-btn {
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+    border: none;
+    background: var(--ink-black);
+    color: #FFFFFF;
+    font-family: var(--font-ui);
+    font-size: 0.94rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 14px;
+}
+
+.chat-gate-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.chat-gate-link,
+.chat-gate-link-btn {
+    background: none;
+    border: none;
+    color: var(--ink-black);
+    font-family: var(--font-ui);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #E2E8F0; border-radius: 999px; }
+
+@media (max-width: 820px) {
+    .outer-stage { padding: 0; }
+    .app-shell { border-radius: 0; }
+    .contacts-col { width: 230px; }
 }

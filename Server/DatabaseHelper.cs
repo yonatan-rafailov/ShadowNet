@@ -6,7 +6,7 @@ namespace ShadowNet.Server;
 // מחלקת עזר למסד הנתונים (DatabaseHelper)
 // מחלקה זו מרכזת את כל הפקודות והשאילתות מול מסד הנתונים PostgreSQL
 // =============================================================================
-public class DatabaseHelper
+public class DatabaseHelper : IDataRepository
 {
     // מחרוזת החיבור למסד הנתונים (כוללת שרת, משתמש, סיסמה ושם המסד)
     private readonly string _connectionString;
@@ -55,11 +55,53 @@ public class DatabaseHelper
             );
 
             ALTER TABLE verification_codes ADD COLUMN IF NOT EXISTS attempts INT DEFAULT 0;
+
+            CREATE TABLE IF NOT EXISTS messages (
+                id SERIAL PRIMARY KEY,
+                sender_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                receiver_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                encrypted_content TEXT NOT NULL,
+                is_read BOOLEAN DEFAULT FALSE,
+                burn_after_read BOOLEAN DEFAULT FALSE,
+                expires_at TIMESTAMP NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE TABLE IF NOT EXISTS user_favorites (
+                user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                contact_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                PRIMARY KEY (user_id, contact_id)
+            );
+
+            ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_preview TEXT DEFAULT '';
+
+            CREATE TABLE IF NOT EXISTS message_reactions (
+                message_id INT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+                user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                emoji VARCHAR(16) NOT NULL,
+                PRIMARY KEY (message_id, user_id)
+            );
+
+            ALTER TABLE verification_codes ALTER COLUMN code TYPE VARCHAR(64);
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(20) NOT NULL DEFAULT 'user';
+            DO $$ BEGIN
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower ON users (LOWER(username));
+            EXCEPTION WHEN unique_violation THEN NULL;
+            END $$;
         ";
 
         // הרצת השאילתה ב-PostgreSQL
         using var cmd = new NpgsqlCommand(sql, conn);
         cmd.ExecuteNonQuery();
+
+        // קידום כתובת מנהל ממשתנה סביבה אם הוגדרה בלי לשמור אימייל קשיח בקוד
+        string? adminEmailEnv = Environment.GetEnvironmentVariable("SHADOWNET_ADMIN_EMAIL");
+        if (!string.IsNullOrWhiteSpace(adminEmailEnv))
+        {
+            using var adminCmd = new NpgsqlCommand("UPDATE users SET role = 'admin' WHERE LOWER(email) = LOWER(@email)", conn);
+            adminCmd.Parameters.AddWithValue("@email", adminEmailEnv.Trim());
+            adminCmd.ExecuteNonQuery();
+        }
 
         Console.WriteLine("[ShadowNet Server] Database tables ready.");
     }
@@ -121,8 +163,8 @@ public class DatabaseHelper
         // פתיחת ערוץ התקשורת
         conn.Open();
 
-        // שאילתה לשליפת פרטי המשתמש לפי האימייל שלו
-        string sql = "SELECT id, email, password_hash, username, full_name FROM users WHERE email = @email";
+        // שאילתה לשליפת פרטי המשתמש כולל תפקיד לפי האימייל שלו
+        string sql = "SELECT id, email, password_hash, username, full_name, COALESCE(role, 'user') AS role FROM users WHERE email = @email";
         // יצירת פקודת השאילתה
         using var cmd = new NpgsqlCommand(sql, conn);
         // העברת האימייל כפרמטר מאובטח
@@ -145,7 +187,9 @@ public class DatabaseHelper
                 // חילוץ שם המשתמש או ברירת מחדל
                 Username = reader["username"]?.ToString() ?? email.Split('@')[0],
                 // חילוץ השם המלא
-                FullName = reader["full_name"]?.ToString() ?? ""
+                FullName = reader["full_name"]?.ToString() ?? "",
+                // חילוץ תפקיד המשתמש מתוך מסד הנתונים
+                Role = reader["role"]?.ToString() ?? "user"
             };
         }
 
@@ -196,8 +240,44 @@ public class DatabaseHelper
     }
 
     // =========================================================================
-    // 7. שמירת קוד אימות חדש עם תוקף ל-5 דקות
+    // 7. שמירת קוד אימות חדש עם תוקף ל-5 דקות ובדיקת קירור של 60 שניות ומכסה שעתית
     // =========================================================================
+    public bool CanSendOtp(string email, string purpose, out string errorMessage)
+    {
+        errorMessage = "";
+        using var conn = GetConnection();
+        conn.Open();
+
+        string recentSql = @"SELECT COUNT(*) FROM verification_codes
+                             WHERE email = @email AND purpose = @purpose
+                               AND expires_at > CURRENT_TIMESTAMP + INTERVAL '4 minutes'";
+        using (var recentCmd = new NpgsqlCommand(recentSql, conn))
+        {
+            recentCmd.Parameters.AddWithValue("@email", email);
+            recentCmd.Parameters.AddWithValue("@purpose", purpose);
+            if (Convert.ToInt32(recentCmd.ExecuteScalar()) > 0)
+            {
+                errorMessage = "Please wait 60 seconds before requesting another code.";
+                return false;
+            }
+        }
+
+        string hourlySql = @"SELECT COUNT(*) FROM verification_codes
+                             WHERE email = @email
+                               AND expires_at > CURRENT_TIMESTAMP - INTERVAL '55 minutes'";
+        using (var hourlyCmd = new NpgsqlCommand(hourlySql, conn))
+        {
+            hourlyCmd.Parameters.AddWithValue("@email", email);
+            if (Convert.ToInt32(hourlyCmd.ExecuteScalar()) >= 5)
+            {
+                errorMessage = "Hourly verification code limit reached. Please try again later.";
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public void SaveVerificationCode(string email, string code, string purpose)
     {
         // פתיחת חיבור למסד הנתונים
@@ -224,8 +304,8 @@ public class DatabaseHelper
         {
             // העברת האימייל
             insertCmd.Parameters.AddWithValue("@email", email);
-            // העברת קוד האימות בן שש הספרות
-            insertCmd.Parameters.AddWithValue("@code", code);
+            // שמירת גיבוב קוד האימות ב-SHA-256 במקום טקסט גלוי במסד
+            insertCmd.Parameters.AddWithValue("@code", SecurityHelper.HashOtp(code));
             // העברת מטרת הקוד
             insertCmd.Parameters.AddWithValue("@purpose", purpose);
             // הרצת השאילתה ושמירת הקוד בטבלה
@@ -248,7 +328,7 @@ public class DatabaseHelper
                             WHERE id = (
                                 SELECT id FROM verification_codes
                                 WHERE email = @email AND purpose = @purpose
-                                  AND is_used = FALSE AND expires_at > CURRENT_TIMESTAMP AND attempts < 5
+                                  AND is_used = FALSE AND expires_at > CURRENT_TIMESTAMP AND attempts < 3
                                 ORDER BY id DESC LIMIT 1
                             ) AND code = @code";
 
@@ -272,7 +352,7 @@ public class DatabaseHelper
         // אם הקוד שגוי מגדילים מונה ניסיונות בפקודה אחת אטומית ופוסלים בחמישי
         string failSql = @"UPDATE verification_codes
                            SET attempts = attempts + 1,
-                               is_used = CASE WHEN attempts + 1 >= 5 THEN TRUE ELSE FALSE END
+                               is_used = CASE WHEN attempts + 1 >= 3 THEN TRUE ELSE FALSE END
                            WHERE id = (
                                SELECT id FROM verification_codes
                                WHERE email = @email AND purpose = @purpose
@@ -292,9 +372,16 @@ public class DatabaseHelper
     }
 
     // =========================================================================
-    // 9. בדיקה ופסילה אטומית של קוד אימות בפקודה אחת למניעת שימוש מקביל כפול
+    // 9. בדיקה ופסילה אטומית של קוד אימות כולל החזרת כמות ניסיונות שנותרו
     // =========================================================================
     public bool ConsumeCode(string email, string code, string purpose)
+    {
+        // הפעלת הפונקציה המורחבת והחזרת הצלחה או כישלון
+        return ConsumeCodeWithAttempts(email, code, purpose).Success;
+    }
+
+    // פונקציה שמאמתת קוד אימות או מגדילה מונה ניסיונות ומחזירה כמה נשארו
+    public (bool Success, int AttemptsLeft) ConsumeCodeWithAttempts(string email, string code, string purpose)
     {
         // פתיחת חיבור למסד הנתונים
         using var conn = GetConnection();
@@ -307,7 +394,7 @@ public class DatabaseHelper
                               WHERE id = (
                                   SELECT id FROM verification_codes
                                   WHERE email = @email AND purpose = @purpose
-                                    AND is_used = FALSE AND expires_at > CURRENT_TIMESTAMP AND attempts < 5
+                                    AND is_used = FALSE AND expires_at > CURRENT_TIMESTAMP AND COALESCE(attempts, 0) < 3
                                   ORDER BY id DESC LIMIT 1
                               ) AND code = @code AND is_used = FALSE";
 
@@ -318,37 +405,47 @@ public class DatabaseHelper
             cmd.Parameters.AddWithValue("@email", email);
             // העברת המטרה
             cmd.Parameters.AddWithValue("@purpose", purpose);
-            // העברת הקוד
-            cmd.Parameters.AddWithValue("@code", code);
+            // העברת גיבוב הקוד להשוואה מאובטחת מול המסד
+            cmd.Parameters.AddWithValue("@code", SecurityHelper.HashOtp(code));
 
             // רק הבקשה הראשונה שמעדכנת שורה אחת תצליח
             if (cmd.ExecuteNonQuery() == 1)
             {
-                // החזרת הצלחה
-                return true;
+                // החזרת הצלחה מלאה
+                return (true, 3);
             }
         }
 
-        // אם הקוד שגוי מגדילים מונה ניסיונות בפקודה אחת אטומית ופוסלים בחמישי
+        // אם הקוד שגוי מגדילים מונה ניסיונות בפקודה אחת ופוסלים בניסיון השלישי
         string failSql = @"UPDATE verification_codes
-                           SET attempts = attempts + 1,
-                               is_used = CASE WHEN attempts + 1 >= 5 THEN TRUE ELSE FALSE END
+                           SET attempts = COALESCE(attempts, 0) + 1,
+                               is_used = CASE WHEN COALESCE(attempts, 0) + 1 >= 3 THEN TRUE ELSE FALSE END
                            WHERE id = (
                                SELECT id FROM verification_codes
                                WHERE email = @email AND purpose = @purpose
                                  AND is_used = FALSE AND expires_at > CURRENT_TIMESTAMP
                                ORDER BY id DESC LIMIT 1
-                           )";
+                           )
+                           RETURNING attempts";
         // יצירת פקודת העדכון
         using var failCmd = new NpgsqlCommand(failSql, conn);
         // העברת האימייל
         failCmd.Parameters.AddWithValue("@email", email);
         // העברת המטרה
         failCmd.Parameters.AddWithValue("@purpose", purpose);
-        // ביצוע העדכון
-        failCmd.ExecuteNonQuery();
-        // אם לא נמצא קוד תקין
-        return false;
+        // קריאת מספר הניסיונות העדכני מתוך המסד
+        object? res = failCmd.ExecuteScalar();
+        // אם לא נמצא קוד פעיל מחזירים אפס ניסיונות
+        if (res == null || res == DBNull.Value)
+        {
+            // הקוד נעול או פג תוקף
+            return (false, 0);
+        }
+
+        // חישוב כמות הניסיונות שנותרו מתוך שלושה
+        int attemptsUsed = Convert.ToInt32(res);
+        // החזרת כישלון עם מספר הניסיונות שנשארו
+        return (false, Math.Max(0, 3 - attemptsUsed));
     }
 
     // =========================================================================
@@ -475,7 +572,7 @@ public class DatabaseHelper
     // =========================================================================
     // 12. שליפת אנשי קשר לצאט למשתמשים מחוברים בלי לחשוף אימיילים וסיסמאות
     // =========================================================================
-    public List<object> GetChatContacts(string currentEmail)
+    public List<object> GetChatContacts(string currentEmail, int currentUserId = 0, HashSet<int>? onlineUserIds = null)
     {
         // יצירת רשימה ריקה לאנשי הקשר
         var list = new List<object>();
@@ -484,12 +581,19 @@ public class DatabaseHelper
         // פתיחת החיבור
         conn.Open();
 
-        // שאילתה לשליפת שמות התצוגה בלבד בלי אימיילים פרטיים
-        string sql = "SELECT id, username, full_name, is_verified FROM users WHERE email <> @email ORDER BY id ASC";
+        // שאילתה לשליפת אנשי קשר עם מונה הודעות שלא נקראו וסטטוס מועדפים
+        string sql = @"
+            SELECT u.id, u.username, u.full_name, u.is_verified,
+                   (SELECT COUNT(*) FROM messages m WHERE m.sender_id = u.id AND m.receiver_id = @uid AND m.is_read = FALSE) AS unread_count,
+                   EXISTS(SELECT 1 FROM user_favorites f WHERE f.user_id = @uid AND f.contact_id = u.id) AS is_favorite
+            FROM users u
+            WHERE u.email <> @email
+            ORDER BY u.id ASC";
         // יצירת פקודת השאילתה
         using var cmd = new NpgsqlCommand(sql, conn);
-        // העברת האימייל הנוכחי לסינון עצמי
+        // העברת האימייל והמזהה לפרמטרים מבודדים
         cmd.Parameters.AddWithValue("@email", currentEmail);
+        cmd.Parameters.AddWithValue("@uid", currentUserId);
         // הרצת הקורא לקבלת הנתונים
         using var reader = cmd.ExecuteReader();
 
@@ -508,16 +612,293 @@ public class DatabaseHelper
             // הוספת איש הקשר לרשימה בלי מידע רגיש
             list.Add(new
             {
+                // מזהה איש הקשר לשליחת הודעות
+                id = id,
                 // מפתח מזהה פנימי
                 key = $"user_{id}",
                 // שם תצוגה
                 name = string.IsNullOrWhiteSpace(displayName) ? $"User {id}" : displayName,
                 // האם המשתמש מאומת
-                is_verified = reader["is_verified"] != DBNull.Value && Convert.ToBoolean(reader["is_verified"])
+                is_verified = reader["is_verified"] != DBNull.Value && Convert.ToBoolean(reader["is_verified"]),
+                // כמות הודעות שלא נקראו
+                unreadCount = reader["unread_count"] != DBNull.Value ? Convert.ToInt32(reader["unread_count"]) : 0,
+                // האם איש הקשר מסומן כמועדף
+                isFavorite = reader["is_favorite"] != DBNull.Value && Convert.ToBoolean(reader["is_favorite"]),
+                // האם איש הקשר מחובר כרגע במערכת לפי סשן פעיל
+                isOnline = onlineUserIds != null && onlineUserIds.Contains(id)
             });
         }
 
         // החזרת רשימת אנשי הקשר
         return list;
+    }
+
+    // סימון או הסרה של איש קשר מרשימת המועדפים
+    public bool ToggleFavorite(int userId, int contactId)
+    {
+        using var conn = GetConnection();
+        conn.Open();
+
+        string checkSql = "SELECT COUNT(*) FROM user_favorites WHERE user_id = @uid AND contact_id = @cid";
+        using var checkCmd = new NpgsqlCommand(checkSql, conn);
+        checkCmd.Parameters.AddWithValue("@uid", userId);
+        checkCmd.Parameters.AddWithValue("@cid", contactId);
+        bool exists = Convert.ToInt32(checkCmd.ExecuteScalar()) > 0;
+
+        if (exists)
+        {
+            string delSql = "DELETE FROM user_favorites WHERE user_id = @uid AND contact_id = @cid";
+            using var delCmd = new NpgsqlCommand(delSql, conn);
+            delCmd.Parameters.AddWithValue("@uid", userId);
+            delCmd.Parameters.AddWithValue("@cid", contactId);
+            delCmd.ExecuteNonQuery();
+            return false;
+        }
+        else
+        {
+            string insSql = "INSERT INTO user_favorites (user_id, contact_id) VALUES (@uid, @cid) ON CONFLICT DO NOTHING";
+            using var insCmd = new NpgsqlCommand(insSql, conn);
+            insCmd.Parameters.AddWithValue("@uid", userId);
+            insCmd.Parameters.AddWithValue("@cid", contactId);
+            insCmd.ExecuteNonQuery();
+            return true;
+        }
+    }
+
+    // =========================================================================
+    // 13. בדיקה האם מזהה משתמש קיים במסד הנתונים
+    // =========================================================================
+    public bool UserIdExists(int userId)
+    {
+        // פתיחת חיבור למסד הנתונים
+        using var conn = GetConnection();
+        // פתיחת החיבור
+        conn.Open();
+
+        // שאילתה פשוטה לבדיקת קיום המשתמש
+        string sql = "SELECT 1 FROM users WHERE id = @id";
+        // יצירת הפקודה
+        using var cmd = new NpgsqlCommand(sql, conn);
+        // העברת מזהה המשתמש
+        cmd.Parameters.AddWithValue("@id", userId);
+        // החזרת אמת אם קיים
+        return cmd.ExecuteScalar() != null;
+    }
+
+    // =========================================================================
+    // 14. שמירת הודעה מוצפנת במסד הנתונים עם אפשרות השמדה עצמית
+    // =========================================================================
+    public int SaveMessage(int senderId, int receiverId, string encryptedContent, bool burnAfterRead, int expireSeconds, string encryptedReply = "")
+    {
+        // פתיחת חיבור למסד הנתונים
+        using var conn = GetConnection();
+        // פתיחת החיבור
+        conn.Open();
+
+        // הכנסת ההודעה המוצפנת כולל ציטוט וזמן תפוגה אם הוגדר
+        string sql = @"INSERT INTO messages (sender_id, receiver_id, encrypted_content, burn_after_read, expires_at, reply_preview)
+                       VALUES (@senderId, @receiverId, @content, @burn,
+                               CASE WHEN @expireSec > 0 THEN CURRENT_TIMESTAMP + (@expireSec * INTERVAL '1 second') ELSE NULL END,
+                               @reply)
+                       RETURNING id";
+
+        // יצירת פקודת השמירה
+        using var cmd = new NpgsqlCommand(sql, conn);
+        // העברת מזהה השולח
+        cmd.Parameters.AddWithValue("@senderId", senderId);
+        // העברת מזהה הנמען
+        cmd.Parameters.AddWithValue("@receiverId", receiverId);
+        // העברת התוכן המוצפן
+        cmd.Parameters.AddWithValue("@content", encryptedContent);
+        // העברת דגל מחיקה אחרי קריאה
+        cmd.Parameters.AddWithValue("@burn", burnAfterRead);
+        // העברת זמן תפוגה בשניות
+        cmd.Parameters.AddWithValue("@expireSec", expireSeconds > 0 ? expireSeconds : 0);
+        // העברת טקסט מצוטט מוצפן
+        cmd.Parameters.AddWithValue("@reply", encryptedReply ?? "");
+        // החזרת מזהה ההודעה שנוצרה
+        return Convert.ToInt32(cmd.ExecuteScalar());
+    }
+
+    // =========================================================================
+    // 15. שליפת שיחה בין שני משתמשים סימון קריאה ומחיקת הודעות שפגו
+    // =========================================================================
+    public List<MessageRecord> GetConversation(int userId, int contactId)
+    {
+        // יצירת רשימה ריקה להודעות השיחה
+        var list = new List<MessageRecord>();
+        // פתיחת חיבור למסד הנתונים
+        using var conn = GetConnection();
+        // פתיחת החיבור
+        conn.Open();
+
+        // מחיקת הודעות שפג תוקפן לפני השליפה
+        string cleanupSql = "DELETE FROM messages WHERE expires_at IS NOT NULL AND expires_at <= CURRENT_TIMESTAMP";
+        using (var cleanupCmd = new NpgsqlCommand(cleanupSql, conn))
+        {
+            // הרצת הניקוי האוטומטי
+            cleanupCmd.ExecuteNonQuery();
+        }
+
+        // שליפת כל ההודעות של השיחה לפי סדר כרונולוגי
+        string sql = @"SELECT id, sender_id, receiver_id, encrypted_content, is_read, burn_after_read, expires_at, created_at, COALESCE(reply_preview, '') AS reply_preview
+                       FROM messages
+                       WHERE (sender_id = @userId AND receiver_id = @contactId)
+                          OR (sender_id = @contactId AND receiver_id = @userId)
+                       ORDER BY id ASC";
+
+        // רשימת מזהים של הודעות חד פעמיות שנצפו עכשיו ויימחקו מיד
+        var burnIds = new List<int>();
+
+        // יצירת פקודת השליפה
+        using (var cmd = new NpgsqlCommand(sql, conn))
+        {
+            // העברת מזהה המשתמש המחובר
+            cmd.Parameters.AddWithValue("@userId", userId);
+            // העברת מזהה איש הקשר
+            cmd.Parameters.AddWithValue("@contactId", contactId);
+
+            // קריאת השורות מהמסד
+            using var reader = cmd.ExecuteReader();
+            // מעבר על כל הודעה
+            while (reader.Read())
+            {
+                // קריאת מזהה ההודעה
+                int msgId = Convert.ToInt32(reader["id"]);
+                // קריאת מזהה השולח
+                int senderId = Convert.ToInt32(reader["sender_id"]);
+                // קריאת דגל השמדה אחרי קריאה
+                bool burn = Convert.ToBoolean(reader["burn_after_read"]);
+
+                // הוספת הרשומה לרשימה
+                list.Add(new MessageRecord
+                {
+                    Id = msgId,
+                    SenderId = senderId,
+                    ReceiverId = Convert.ToInt32(reader["receiver_id"]),
+                    EncryptedContent = reader["encrypted_content"]?.ToString() ?? "",
+                    IsRead = Convert.ToBoolean(reader["is_read"]),
+                    BurnAfterRead = burn,
+                    ExpiresAt = reader["expires_at"] == DBNull.Value ? null : Convert.ToDateTime(reader["expires_at"]),
+                    CreatedAt = Convert.ToDateTime(reader["created_at"]),
+                    ReplyToText = reader["reply_preview"]?.ToString() ?? ""
+                });
+
+                // אם זו הודעה נכנסת עם השמדה אחרי קריאה מוסיפים לרשימת המחיקה
+                if (burn && senderId == contactId)
+                {
+                    // סימון למחיקה מיידית
+                    burnIds.Add(msgId);
+                }
+            }
+        }
+
+        // סימון הודעות נכנסות כנקראו לצורך הצגת וי כפול כחול אצל השולח
+        string readSql = "UPDATE messages SET is_read = TRUE WHERE sender_id = @contactId AND receiver_id = @userId AND is_read = FALSE";
+        using (var readCmd = new NpgsqlCommand(readSql, conn))
+        {
+            // העברת מזהה השולח
+            readCmd.Parameters.AddWithValue("@contactId", contactId);
+            // העברת מזהה הקורא
+            readCmd.Parameters.AddWithValue("@userId", userId);
+            // ביצוע העדכון
+            readCmd.ExecuteNonQuery();
+        }
+
+        // מחיקה מיידית של הודעות חד פעמיות שנצפו על ידי הנמען
+        foreach (int burnId in burnIds)
+        {
+            // מחיקת ההודעה החד פעמית מהמסד
+            string burnSql = "DELETE FROM messages WHERE id = @id";
+            using var burnCmd = new NpgsqlCommand(burnSql, conn);
+            // העברת מזהה ההודעה
+            burnCmd.Parameters.AddWithValue("@id", burnId);
+            // הרצת המחיקה
+            burnCmd.ExecuteNonQuery();
+        }
+
+        // שליפת תגובות אימוגי עבור הודעות השיחה
+        if (list.Count > 0)
+        {
+            string rxSql = @"SELECT r.message_id, r.emoji
+                             FROM message_reactions r
+                             JOIN messages m ON m.id = r.message_id
+                             WHERE (m.sender_id = @userId AND m.receiver_id = @contactId)
+                                OR (m.sender_id = @contactId AND m.receiver_id = @userId)";
+            using var rxCmd = new NpgsqlCommand(rxSql, conn);
+            rxCmd.Parameters.AddWithValue("@userId", userId);
+            rxCmd.Parameters.AddWithValue("@contactId", contactId);
+            using var rxReader = rxCmd.ExecuteReader();
+            while (rxReader.Read())
+            {
+                int mId = Convert.ToInt32(rxReader["message_id"]);
+                string emo = rxReader["emoji"]?.ToString() ?? "";
+                var target = list.FirstOrDefault(x => x.Id == mId);
+                if (target != null && !string.IsNullOrEmpty(emo))
+                {
+                    target.Reactions.Add(emo);
+                }
+            }
+        }
+
+        // החזרת רשימת ההודעות של השיחה
+        return list;
+    }
+
+    // הוספה או הסרה של תגובת אימוגי על הודעה
+    public void ToggleReaction(int messageId, int userId, string emoji)
+    {
+        using var conn = GetConnection();
+        conn.Open();
+
+        string checkSql = "SELECT emoji FROM message_reactions WHERE message_id = @mid AND user_id = @uid";
+        using var checkCmd = new NpgsqlCommand(checkSql, conn);
+        checkCmd.Parameters.AddWithValue("@mid", messageId);
+        checkCmd.Parameters.AddWithValue("@uid", userId);
+        object? existing = checkCmd.ExecuteScalar();
+
+        if (existing != null && existing.ToString() == emoji)
+        {
+            string delSql = "DELETE FROM message_reactions WHERE message_id = @mid AND user_id = @uid";
+            using var delCmd = new NpgsqlCommand(delSql, conn);
+            delCmd.Parameters.AddWithValue("@mid", messageId);
+            delCmd.Parameters.AddWithValue("@uid", userId);
+            delCmd.ExecuteNonQuery();
+        }
+        else
+        {
+            string upSql = @"INSERT INTO message_reactions (message_id, user_id, emoji)
+                             VALUES (@mid, @uid, @emo)
+                             ON CONFLICT (message_id, user_id) DO UPDATE SET emoji = @emo";
+            using var upCmd = new NpgsqlCommand(upSql, conn);
+            upCmd.Parameters.AddWithValue("@mid", messageId);
+            upCmd.Parameters.AddWithValue("@uid", userId);
+            upCmd.Parameters.AddWithValue("@emo", emoji);
+            upCmd.ExecuteNonQuery();
+        }
+    }
+
+    // =========================================================================
+    // 16. מחיקת כל היסטוריית השיחה בין שני משתמשים
+    // =========================================================================
+    public void DeleteConversation(int userId, int contactId)
+    {
+        // פתיחת חיבור למסד הנתונים
+        using var conn = GetConnection();
+        // פתיחת החיבור
+        conn.Open();
+
+        // מחיקת כל ההודעות של השיחה מהמסד
+        string sql = @"DELETE FROM messages
+                       WHERE (sender_id = @userId AND receiver_id = @contactId)
+                          OR (sender_id = @contactId AND receiver_id = @userId)";
+        // יצירת פקודת המחיקה
+        using var cmd = new NpgsqlCommand(sql, conn);
+        // העברת מזהה המשתמש
+        cmd.Parameters.AddWithValue("@userId", userId);
+        // העברת מזהה איש הקשר
+        cmd.Parameters.AddWithValue("@contactId", contactId);
+        // הרצת המחיקה
+        cmd.ExecuteNonQuery();
     }
 }

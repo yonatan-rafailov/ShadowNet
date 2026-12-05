@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
     <!-- הגדרות דף בסיסיות וקידוד תווים -->
@@ -17,9 +17,9 @@
     <!-- עיצוב ואייקון מגן של ShadowNet -->
     <link rel="icon" type="image/png" href="../shadownet-shield-logo.png">
     <!-- קישור לקובץ העיצוב המעודכן -->
-    <link rel="stylesheet" href="style.css?v=16">
+    <link rel="stylesheet" href="style.css?v=21">
     <!-- סקריפט אימות שדות משותף -->
-    <script src="validation.js?v=3"></script>
+    <script src="validation.js?v=6"></script>
 </head>
 <body>
 
@@ -29,7 +29,7 @@
         <div class="brand-side">
             <div class="brand-content">
                 <div class="logo-container">
-                    <img src="../shadownet-shield-logo.png" alt="ShadowNet Logo" class="brand-logo-img">
+                    <span style="font-size: 3.1rem; font-weight: 800; letter-spacing: -0.04em; color: #0F0F0F;">ShadowNet</span>
                 </div>
                 <p class="app-tagline">CYBER SECURITY &amp; VERIFICATION</p>
             </div>
@@ -92,6 +92,37 @@
                 <button type="submit" class="submit-btn" id="login-submit-btn">Login to Account</button>
             </form>
 
+            <!-- שלב 2 הזנת קוד אימות דו שלבי לפני כניסה לדשבורד -->
+            <form id="login-form-step2" onsubmit="return handleVerifyLoginOtp(event)" class="login-form" style="display: none;">
+                <!-- תיבת אימות הקוד -->
+                <div class="otp-box">
+                    <!-- הסבר לאן נשלח הקוד -->
+                    <p class="otp-desc">
+                        A 6-digit security code was sent to <strong id="login-target-email-display" class="otp-email-highlight">user@email.com</strong>
+                    </p>
+                    <!-- שעון ספירה לאחור של חמש דקות -->
+                    <div class="otp-timer-box" id="login-otp-timer-box">
+                        <i class="fa-regular fa-clock"></i> Expires in <span id="login-otp-timer-countdown">05:00</span>
+                    </div>
+                    <!-- שש תיבות להזנת ספרות הקוד -->
+                    <div class="otp-boxes-container" id="login-otp-boxes" dir="ltr">
+                        <input type="text" class="otp-box-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="0" autocomplete="off">
+                        <input type="text" class="otp-box-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="1" autocomplete="off">
+                        <input type="text" class="otp-box-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="2" autocomplete="off">
+                        <input type="text" class="otp-box-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="3" autocomplete="off">
+                        <input type="text" class="otp-box-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="4" autocomplete="off">
+                        <input type="text" class="otp-box-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" data-index="5" autocomplete="off">
+                    </div>
+                    <!-- כפתורי חזרה ושליחה חוזרת -->
+                    <div class="otp-actions">
+                        <button type="button" class="resend-btn" onclick="backToLoginStep1()">Change email</button>
+                        <button type="button" class="resend-btn" id="login-resend-btn" onclick="resendLoginOtp()">Resend code</button>
+                    </div>
+                </div>
+                <!-- כפתור אימות הקוד וכניסה -->
+                <button type="submit" class="submit-btn" id="login-verify-btn">Verify &amp; Sign In</button>
+            </form>
+
             <!-- קישור נקי לדף מדיניות הפרטיות באנגלית -->
             <p class="legal-footer-note">
                 Protected by ShadowNet &bull; <a href="privacy.html">Privacy Policy</a>
@@ -102,165 +133,7 @@
     </div>
 
     <!-- לוגיקת JavaScript של דף ההתחברות -->
-    <script>
-        // כתובת השרת
-        const API_BASE = (window.location.port === '5000') ? window.location.origin : 'http://localhost:5000';
-
-        // הצגת הודעה גלובלית בראש הטופס
-        function showMessage(text, isError = false) {
-            const msgEl = document.getElementById("status-message"); // אלמנט ההודעה
-            if (msgEl) {
-                msgEl.innerText = text; // טקסט ההודעה
-                msgEl.className = "status-msg " + (isError ? "status-error" : "status-success"); // צבע אדום או ירוק
-                msgEl.style.display = "block"; // הצגה
-            }
-        }
-
-        // בדיקה בעת פתיחת הדף אם הגענו מיד לאחר הרשמה מוצלחת
-        window.addEventListener('DOMContentLoaded', () => {
-            const params = new URLSearchParams(window.location.search);
-            if (params.get('registered') === 'true') {
-                const email = params.get('email'); // חילוץ האימייל מהכתובת
-                if (email) {
-                    document.getElementById('user-email').value = email; // שתילה בשדה
-                }
-                showMessage("✓ Registration completed successfully! You can now log in.", false);
-            }
-        });
-
-        // בדיקת תקינות אימייל בזמן אמת
-        function liveValidateLoginEmail(force = false) {
-            const el = document.getElementById('user-email'); // שדה האימייל
-            const err = document.getElementById('login-email-error'); // אלמנט השגיאה
-            const val = el.value.trim(); // הערך הנקי
-
-            if (!val) {
-                if (force) { setFieldError(el, err, 'Please enter your email address'); return false; }
-                clearField(el, err);
-                return true;
-            }
-
-            const check = isValidEmail(val); // בדיקה מול פונקציית האימות
-            if (!check.ok) {
-                setFieldError(el, err, check.msg); // הצגת השגיאה
-                return false;
-            }
-            setFieldOk(el, err); // סימון כתקין
-            return true;
-        }
-
-        // בדיקת תקינות סיסמה בזמן אמת
-        function liveValidateLoginPassword(force = false) {
-            const el = document.getElementById('user-password'); // שדה הסיסמה
-            const err = document.getElementById('login-password-error'); // אלמנט השגיאה
-            const val = el.value;
-
-            if (!val) {
-                if (force) { setFieldError(el, err, 'Please enter your password'); return false; }
-                clearField(el, err);
-                return true;
-            }
-            if (val.length < 6) {
-                setFieldError(el, err, 'Password must be at least 6 characters'); // מינימום 6 תווים
-                return false;
-            }
-            setFieldOk(el, err); // סימון כתקין
-            return true;
-        }
-
-        // שליחת טופס ההתחברות לשרת
-        async function handleInitialLogin(event) {
-            event.preventDefault(); // מניעת רענון הדף
-
-            // בדיקת שני השדות
-            const emailOk = liveValidateLoginEmail(true);
-            const passOk = liveValidateLoginPassword(true);
-            if (!emailOk || !passOk) {
-                showMessage("Please fix the highlighted errors above.", true);
-                return false;
-            }
-
-            const email = document.getElementById("user-email").value.trim(); // קריאת האימייל
-            const password = document.getElementById("user-password").value; // קריאת הסיסמה
-            const btn = document.getElementById("login-submit-btn"); // כפתור הכניסה
-
-            btn.disabled = true; // נטרול כפתור
-            btn.innerText = "Signing in..."; // שינוי טקסט
-
-            try {
-                // שליחת בקשה לשרת כולל שמירת עוגיית האבטחה
-                const response = await fetch(`${API_BASE}/api/auth/login`, {
-                    // שיטת שליחה מאובטחת
-                    method: 'POST',
-                    // קבלת עוגיית הסשן מהשרת
-                    credentials: 'include',
-                    // סוג התוכן הנשלח
-                    headers: { 'Content-Type': 'application/json' },
-                    // שליחת האימייל והסיסמה
-                    body: JSON.stringify({ email: email, password: password })
-                });
-
-                const data = await response.json(); // פענוח תשובה
-
-                if (response.ok && data.success) {
-                    // ניקוי כל הודעות שגיאה מהשדות וסימון ירוק נקי
-                    const emailEl = document.getElementById("user-email");
-                    const passEl = document.getElementById("user-password");
-                    const emailErr = document.getElementById("login-email-error");
-                    const passErr = document.getElementById("login-password-error");
-                    clearField(emailEl, emailErr);
-                    clearField(passEl, passErr);
-                    if (emailEl) emailEl.classList.add('input-valid');
-                    if (passEl) passEl.classList.add('input-valid');
-
-                    showMessage("✓ " + (data.message || "Logged in successfully to ShadowNet!"), false);
-
-                    // שמירת פרטי תצוגה בסיסיים בלבד בסשן בלי שום מידע רגיש
-                    sessionStorage.setItem("currentUser", JSON.stringify({
-                        // אימייל המשתמש
-                        email: data.email,
-                        // מזהה המשתמש
-                        userId: data.userId,
-                        // שם המשתמש
-                        username: data.username,
-                        // שם מלא
-                        fullName: data.fullName
-                    }));
-                    // שמירת האימייל והכינוי לתצוגה בדף הצאט
-                    sessionStorage.setItem("userEmail", data.email || "");
-                    sessionStorage.setItem("userNickname", data.username || data.fullName || "");
-
-                    // בדיקה האם זה מנהל המערכת (28yonatan@gmail.com)
-                    const isAdmin = (data.email || '').toLowerCase().trim() === '28yonatan@gmail.com';
-                    btn.classList.add('btn-success');
-                    btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Success! Redirecting...';
-                    
-                    // הפניה לדף המתאים
-                    setTimeout(() => {
-                        if (isAdmin) {
-                            window.location.href = "../admin/admin.html"; // מנהל מועבר לאדמין
-                        } else {
-                            window.location.href = "../dashboard/dashboard.html"; // משתמש רגיל מועבר לאזור אישי
-                        }
-                    }, 500);
-                    return false;
-                } else {
-                    btn.classList.remove('btn-success');
-                    showMessage("✗ " + (data.message || "Invalid email or password"), true);
-                    btn.disabled = false;
-                    btn.innerText = "Login to Account";
-                }
-            } catch (err) {
-                console.error(err);
-                btn.classList.remove('btn-success');
-                showMessage("✗ Connection error with ShadowNet server: " + err.message, true);
-                btn.disabled = false;
-                btn.innerText = "Login to Account";
-            }
-
-            return false;
-        }
-    </script>
+        <script src="=1"></script>
 
 </body>
 </html>

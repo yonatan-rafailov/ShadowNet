@@ -1,776 +1,231 @@
+<!-- הגדרת סוג המסמך כדף אינטרנט תקני בעברית -->
 <!DOCTYPE html>
-<!-- הגדרת סוג המסמך של HTML5 -->
-<html lang="en" dir="ltr">
-<!-- שפת האתר אנגלית וכיוון קריאה משמאל לימין -->
+<html lang="he" dir="rtl">
 <head>
-    <!-- חלק הראש שמכיל הגדרות טכניות עבור הדפדפן -->
-
-    <!-- הגדרת קידוד תווים רחב שתומך בכל שפה -->
     <meta charset="UTF-8">
-
-    <!-- התאמה מלאה למסכי מחשב וטלפונים ניידים -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <!-- כותרת הלשונית שמופיעה בראש הדפדפן -->
-    <title>ShadowNet - Messages</title>
-
-    <!-- טעינת גופן רוביק הנקי מחשבון גוגל -->
+    <title>ShadowNet - הודעות מוצפנות</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <!-- חיבור מוקדם לשרת הגופנים -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- הורדת משקלי הגופן הרצויים -->
-    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- ספריית אייקונים של פונטאוסום -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
-
-    <!-- סמל האתר המופיע בלשונית -->
     <link rel="icon" type="image/png" href="../shadownet-shield-logo.png">
-
-    <!-- קישור לקובץ העיצוב החיצוני הנפרד -->
-    <link rel="stylesheet" href="dashboard.css?v=11">
-
+    <link rel="stylesheet" href="dashboard.css?v=70">
 </head>
 <body>
 
-<!-- מעטפת ראשית של כל האפליקציה -->
-<div class="app-layout">
+<!-- רקע חיצוני רך ומסגרת לבנה מעוגלת -->
+<div class="outer-stage">
+    <div class="app-shell">
 
-    <!-- סרגל עליון נקי ופשוט של המערכת -->
-    <header class="top-nav">
-
-        <!-- לוגו ושם המערכת בצד שמאל -->
-        <div class="nav-left">
-            <!-- תמונת הלוגו של המערכת -->
-            <img src="../shadownet-shield-logo.png" alt="ShadowNet Logo" class="app-logo">
-            <!-- שם המערכת -->
-            <span class="app-name">ShadowNet</span>
-            <!-- חיווי חיבור שרת חי -->
-            <span class="server-pill" id="server-pill" title="Server Connection">
-                <span class="server-pill-dot" id="server-pill-dot"></span>
-                <span id="server-pill-text">Checking server</span>
-            </span>
-        </div>
-
-        <!-- אזור המשתמש וההגדרות בצד ימין -->
-        <div class="nav-right">
-
-            <!-- כפתור מעבר לפאנל ניהול שמוסתר כברירת מחדל למשתמשים רגילים -->
-            <a href="../admin/admin.html" class="nav-admin-btn" id="btn-admin" style="display: none;">
-                <!-- אייקון מגן של ניהול -->
-                <i class="fa-solid fa-shield-halved"></i>
-                <!-- כיתוב כפתור הניהול -->
-                <span>Admin Console</span>
-            </a>
-
-            <!-- כפתור לפתיחת חלון ההגדרות -->
-            <button class="nav-icon-btn" id="btn-open-settings" title="Settings">
-                <!-- אייקון גלגל שיניים להגדרות -->
-                <i class="fa-solid fa-gear"></i>
-            </button>
-
-            <!-- כרטיסיית המשתמש המחובר -->
-            <div class="profile-card">
-                <!-- עיגול עם האות הראשונה של השם -->
-                <div class="profile-avatar" id="user-avatar-circle">U</div>
-                <!-- שם המשתמש המחובר -->
-                <span class="profile-name" id="user-display-name">User</span>
-            </div>
-
-            <!-- כפתור יציאה מהחשבון -->
-            <button class="nav-logout-btn" id="btn-logout" title="Log Out">
-                <!-- אייקון יציאה פשוט ונקי -->
-                <i class="fa-solid fa-arrow-right-from-bracket"></i>
-            </button>
-
-        </div>
-
-    </header>
-
-    <!-- חלון האפליקציה שמחולק לרשימת הודעות ולשיחה עצמה -->
-    <div class="main-body">
-
-        <!-- פאנל שמאלי של רשימת השיחות ואנשי הקשר -->
-        <aside class="sidebar-panel">
-
-            <!-- כותרת ראשית של רשימת ההודעות -->
-            <div class="sidebar-top">
-                <!-- כותרת פשוטה של הודעות -->
-                <h2>Messages</h2>
-                <!-- כפתור רענון אנשי קשר -->
-                <button class="btn-create-chat" id="btn-reload-contacts" title="Refresh Contacts">
-                    <i class="fa-solid fa-arrows-rotate" id="reload-icon"></i>
+        <!-- עמודה ראשונה מימין של אייקונים נקיים -->
+        <nav class="icon-rail">
+            <div class="rail-group">
+                <button class="rail-btn active" title="שיחות" onclick="setContactsFilter('all', document.querySelector('.wa-chip[data-filter=all]'))">
+                    <i class="fa-regular fa-comment-dots"></i>
+                </button>
+                <button class="rail-btn" title="ShadowNet AI" onclick="activateContact('ai')">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </button>
+                <a href="../admin/admin.html" class="rail-btn" id="btn-admin" style="display: none;" title="ניהול מערכת">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </a>
+                <button class="rail-btn" id="btn-open-settings" title="הגדרות">
+                    <i class="fa-solid fa-gear"></i>
                 </button>
             </div>
 
-            <!-- שורת חיפוש פשוטה ונקייה -->
-            <div class="search-container">
-                <!-- אייקון זכוכית מגדלת עדין -->
-                <i class="fa-solid fa-magnifying-glass search-lens"></i>
-                <!-- שדה הקלדת החיפוש -->
-                <input type="text" id="search-input" placeholder="Search contacts..." autocomplete="off">
+            <div class="rail-group">
+                <div class="rail-user-avatar" id="user-avatar-circle" title="משתמש מחובר">Y</div>
+                <button class="rail-btn danger" id="btn-logout" title="התנתקות">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- עמודה שנייה של חיפוש ורשימת אנשי הקשר -->
+        <aside class="contacts-col">
+            <div class="wa-contacts-top">
+                <div class="wa-brand-title">
+                    <h2>ShadowNet</h2>
+                    <span class="server-dot-badge">
+                        <span class="server-dot" id="server-pill-dot"></span>
+                        <span id="server-pill-text">מחובר</span>
+                    </span>
+                </div>
+                <div class="wa-top-actions">
+                    <button class="btn-refresh-inline" id="btn-reload-contacts" title="רענון רשימה">
+                        <i class="fa-solid fa-rotate" id="reload-icon"></i>
+                    </button>
+                    <button class="btn-new-chat-circle" onclick="openNewChatModal()" title="התחלת שיחה חדשה">
+                        <i class="fa-regular fa-pen-to-square"></i>
+                    </button>
+                </div>
             </div>
 
-            <!-- הודעת טעינת אנשי קשר -->
-            <div class="contacts-loading" id="contacts-loading">
-                <i class="fa-solid fa-circle-notch fa-spin"></i>
-                <span>Loading contacts from database</span>
+            <div class="search-top-bar">
+                <div class="search-pill-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="search-input" class="search-input" placeholder="חיפוש צ'אט קיים או התחלת צ'אט חדש">
+                </div>
             </div>
 
-            <!-- רשימת השיחות שאפשר לגלול בה בנוחות ומתמלאת דינמית -->
-            <div class="chat-list" id="chat-list">
-                <!-- אנשי הקשר האמיתיים מוזרקים לכאן אוטומטית מקוד הגאווה סקריפט -->
+            <div class="wa-filter-chips">
+                <button type="button" class="wa-chip active" data-filter="all" onclick="setContactsFilter('all', this)">הכול</button>
+                <button type="button" class="wa-chip" data-filter="unread" onclick="setContactsFilter('unread', this)">לא נקראו</button>
+                <button type="button" class="wa-chip" data-filter="fav" onclick="setContactsFilter('fav', this)">מועדפים</button>
+                <button type="button" class="wa-chip" data-filter="ai" onclick="setContactsFilter('ai', this)">עוזר AI</button>
+                <button type="button" class="wa-chip wa-chip-plus" onclick="openNewChatModal()" title="שיחה חדשה">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
             </div>
 
+            <div class="chat-list" id="chat-list"></div>
         </aside>
 
-        <!-- פאנל ימני מרכזי שמציג את חלון השיחה -->
-        <main class="chat-window">
-
-            <!-- כותרת עליונה של חלון השיחה -->
-            <div class="chat-header">
-
-                <!-- פרטי איש הקשר שאיתו משוחחים עכשיו -->
-                <div class="contact-header-info">
-                    <!-- עיגול האותיות של איש הקשר הפעיל -->
-                    <div class="header-avatar avatar-blue" id="active-avatar">DC</div>
-                    <!-- שם וסטטוס זמינות -->
+        <!-- עמודה שלישית של חלון השיחה -->
+        <main class="chat-col">
+            <header class="chat-header">
+                <div class="header-peer">
+                    <div class="header-avatar avatar-dark" id="active-avatar">AI</div>
                     <div>
-                        <!-- שם איש הקשר -->
-                        <div class="header-name" id="active-name">David Cohen</div>
-                        <!-- שורת סטטוס פשוטה -->
-                        <div class="header-status" id="active-status">online</div>
+                        <div class="header-name" id="active-name">ShadowNet AI</div>
+                        <div class="header-status">
+                            <span class="header-status-dot"></span>
+                            <span id="active-status-text">עוזר AI</span>
+                        </div>
                     </div>
                 </div>
 
-                <!-- כפתורי פעולה בצד ימין של הכותרת -->
                 <div class="header-tools">
-                    <!-- כפתור שיחה קולית -->
-                    <button class="tool-btn" title="Phone call" onclick="alert('Voice call initiated on secure tactical channel')">
-                        <i class="fa-solid fa-phone"></i>
+                    <div class="lang-picker-wrap">
+                        <button type="button" class="btn-header-tool" id="btn-lang-picker" onclick="toggleLangPicker(event)" title="תרגום אוטומטי לכל השפות">
+                            <i class="fa-solid fa-globe"></i>
+                            <span id="current-lang-label">עברית</span>
+                            <i class="fa-solid fa-chevron-down" style="font-size: 0.65rem;"></i>
+                        </button>
+                        <div class="lang-dropdown-card" id="lang-dropdown-card" style="display: none;">
+                            <input type="text" id="lang-search-input" class="lang-search-input" placeholder="חפש שפה...">
+                            <div class="lang-list-scroll" id="lang-list-scroll"></div>
+                        </div>
+                    </div>
+                    <button class="btn-header-tool danger" id="btn-wipe-chat" onclick="wipeActiveConversation()" title="מחיקת שיחה">
+                        <i class="fa-regular fa-trash-can"></i>
+                        <span>מחק שיחה</span>
                     </button>
-                    <!-- כפתור שיחת וידאו -->
-                    <button class="tool-btn" title="Video call" onclick="alert('Video stream starting on encrypted socket')">
-                        <i class="fa-solid fa-video"></i>
-                    </button>
-                    <!-- כפתור אפשרויות נוספות -->
-                    <button class="tool-btn" title="Options" onclick="alert('Channel encryption: AES-256 GCM active')">
-                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                </div>
+            </header>
+
+            <!-- תיבת ההודעות המוצפנות -->
+            <div class="messages-flow" id="messages-flow">
+                <div class="date-badge"><span>הצפנה מקצה לקצה AES-256-GCM</span></div>
+            </div>
+
+            <!-- שורת הקלדה עגולה וצפה בתחתית עם תפריט צירוף -->
+            <div class="chat-composer-wrap">
+                <div class="wa-attach-menu" id="wa-attach-menu" style="display: none;">
+                    <button type="button" class="wa-menu-item" onclick="triggerDocPicker()">
+                        <span class="wa-menu-icon"><i class="fa-regular fa-file-lines"></i></span>
+                        <span>שליחת קובץ או תמונה</span>
                     </button>
                 </div>
 
+                <input type="file" id="doc-file-input" style="display: none;">
+
+                <!-- סרגל תצוגה מקדימה בעת השב להודעה -->
+                <div class="reply-preview-bar" id="reply-preview-bar" style="display: none;">
+                    <span class="reply-preview-text" id="reply-preview-text"></span>
+                    <button type="button" class="btn-cancel-reply" onclick="cancelReplyMode()" title="ביטול השב">X</button>
+                </div>
+
+                <div class="emoji-picker-card" id="emoji-picker-card" style="display: none;"></div>
+
+                <div class="chat-input-pill">
+                    <button class="btn-pill-icon" id="btn-wa-attach" onclick="toggleWaAttachMenu(event)" title="צירוף קובץ">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
+
+                    <button class="btn-pill-icon" id="btn-emoji-picker" onclick="toggleEmojiPicker(event)" title="אימוג'י">
+                        <i class="fa-regular fa-face-smile"></i>
+                    </button>
+
+                    <span class="voice-rec-status" id="voice-rec-status" style="display: none;">
+                        <span class="voice-rec-dot"></span>
+                        <span id="voice-rec-timer">00:00</span>
+                    </span>
+
+                    <input type="text" id="msg-input" class="msg-input-field" dir="rtl" maxlength="1000" placeholder="הקלד הודעה..." autocomplete="off">
+
+                    <button class="btn-send-circle" id="btn-send" title="שליחה או הקלטה">
+                        <i class="fa-solid fa-microphone" id="send-or-mic-icon"></i>
+                    </button>
+                </div>
             </div>
-
-            <!-- אזור הגלילה של בועות ההודעות בשיחה הנוכחית -->
-            <div class="messages-flow" id="messages-flow">
-                <!-- ההודעות של איש הקשר הפעיל ייטענו לכאן -->
-            </div>
-
-            <!-- שורת הקלדת ההודעה בתחתית השיחה -->
-            <div class="chat-input-area">
-
-                <!-- כפתור סיכה לצירוף קובץ -->
-                <button class="input-action-btn" title="Attach file" onclick="alert('Secure file vault ready for encrypted attachment')">
-                    <i class="fa-solid fa-paperclip"></i>
-                </button>
-
-                <!-- שדה הקלדת ההודעה הטבעי והפשוט -->
-                <input
-                    type="text"
-                    id="message-input"
-                    class="input-box"
-                    placeholder="Type a message..."
-                    autocomplete="off"
-                >
-
-                <!-- כפתור שליחה עגול בכחול יפה -->
-                <button class="send-btn" id="btn-send" title="Send message">
-                    <i class="fa-solid fa-paper-plane"></i>
-                </button>
-
-            </div>
-
         </main>
 
     </div>
-
 </div>
 
-<!-- חלון הגדרות מודאלי מעוצב ונקי שמציג מידע אמיתי -->
-<div class="settings-modal-backdrop" id="settings-modal" style="display: none;">
-
-    <!-- גוף החלון המודאלי של ההגדרות -->
-    <div class="settings-dialog">
-
-        <!-- כותרת ראשית של חלון ההגדרות עם כפתור סגירה -->
-        <div class="settings-header">
-            <!-- כותרת החלון -->
-            <h3>Settings</h3>
-            <!-- כפתור איקס לסגירת החלון -->
-            <button class="settings-close-btn" id="btn-close-settings" title="Close">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
+<!-- חלון בחירת איש קשר לשיחה חדשה -->
+<div class="modal-overlay" id="new-chat-modal" style="display: none;">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>שיחה חדשה</h3>
+            <button class="btn-header-tool" onclick="closeModal('new-chat-modal')">X</button>
         </div>
-
-        <!-- גוף חלון ההגדרות שמכיל את הכרטיסיות -->
-        <div class="settings-content">
-
-            <!-- כרטיסיית פרטי פרופיל המשתמש האמיתי -->
-            <div class="settings-card">
-                <!-- כותרת הכרטיסייה -->
-                <div class="card-headline">Profile Information</div>
-                <!-- שורת פרטי המשתמש -->
-                <div class="profile-preview-row">
-                    <!-- עיגול אותיות גדול של המשתמש -->
-                    <div class="profile-avatar-large" id="settings-avatar-letter">U</div>
-                    <!-- פרטי טקסט של המשתמש -->
-                    <div>
-                        <!-- שם המשתמש האמיתי -->
-                        <div class="settings-username" id="settings-username-display">User</div>
-                        <!-- אימייל המשתמש האמיתי -->
-                        <div class="settings-usermail" id="settings-usermail-display">user@shadownet.local</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- כרטיסיית הגדרות אבטחה של המערכת -->
-            <div class="settings-card">
-                <!-- כותרת כרטיסיית האבטחה -->
-                <div class="card-headline">Security and Encryption</div>
-                <!-- פריט הגדרה של אבטחת החיבור -->
-                <div class="setting-item-row">
-                    <div class="setting-info">
-                        <span class="setting-label">Session Protection</span>
-                        <span class="setting-desc">HttpOnly session cookie and server validation active</span>
-                    </div>
-                    <span class="setting-badge-green">Active</span>
-                </div>
-                <!-- פריט הגדרה של שינוי סיסמה -->
-                <div class="setting-item-row">
-                    <div class="setting-info">
-                        <span class="setting-label">Account Password</span>
-                        <span class="setting-desc">Change your password through secure recovery</span>
-                    </div>
-                    <a href="../login/forgot-password.html" class="setting-link-btn">Change</a>
-                </div>
-                <!-- פריט קישור למדיניות הפרטיות -->
-                <div class="setting-item-row">
-                    <div class="setting-info">
-                        <span class="setting-label">Privacy Policy</span>
-                        <span class="setting-desc">Review how your data and passwords are protected</span>
-                    </div>
-                    <a href="../login/privacy.html" class="setting-link-btn">View</a>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- חלק תחתון של חלון ההגדרות עם כפתור סיום -->
-        <div class="settings-footer">
-            <button class="btn-settings-done" id="btn-done-settings">Done</button>
-        </div>
-
+        <input type="text" id="new-chat-search" class="modal-field" placeholder="חפש איש קשר להתחלת שיחה...">
+        <div class="new-chat-list" id="new-chat-list"></div>
     </div>
-
 </div>
 
-<!-- סקריפט JavaScript מלא שמפעיל את כל המערכת בזמן אמת מול השרת -->
-<script>
+<!-- חלון הגדרות נקי -->
+<div class="modal-overlay" id="settings-modal" style="display: none;">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h3>חשבון ואבטחה</h3>
+            <button class="btn-header-tool" onclick="closeModal('settings-modal')">X</button>
+        </div>
+        <div style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.9;">
+            <div>משתמש <strong id="settings-username-display" style="color: var(--ink-black);">User</strong></div>
+            <div>אימייל <strong id="settings-usermail-display" style="color: var(--ink-black);">--</strong></div>
+            <div>הצפנה <strong style="color: var(--online-green);">AES-256-GCM פעילה</strong></div>
+        </div>
+        <button class="modal-primary-btn" onclick="closeModal('settings-modal')">סגור</button>
+    </div>
+</div>
 
-    // משתנים לשמירת פרטי המשתמש שאומתו מול השרת
-    let currentEmail = sessionStorage.getItem('userEmail') || '';
-    let currentNickname = sessionStorage.getItem('userNickname') || '';
-
-    // פונקציה שמעדכנת את פרטי המשתמש בממשק
-    function applyUserProfile(email, nickname, isAdmin) {
-        // שמירת הערכים המעודכנים
-        currentEmail = email || '';
-        currentNickname = nickname || currentEmail.split('@')[0] || 'User';
-        // הצגת השם בכותרת העליונה
-        document.getElementById('user-display-name').textContent = currentNickname;
-        // הצגת השם בתוך חלון ההגדרות
-        document.getElementById('settings-username-display').textContent = currentNickname;
-        // הצגת האימייל בתוך חלון ההגדרות
-        document.getElementById('settings-usermail-display').textContent = currentEmail;
-        // חישוב האות הראשונה עבור האווטאר
-        const firstLetter = currentNickname.trim().charAt(0).toUpperCase() || 'U';
-        // הצגת האות בסרגל העליון
-        document.getElementById('user-avatar-circle').textContent = firstLetter;
-        // הצגת האות בחלון ההגדרות
-        document.getElementById('settings-avatar-letter').textContent = firstLetter;
-        // הצגת כפתור ניהול רק אם השרת אישר שהמשתמש מנהל
-        const adminButton = document.getElementById('btn-admin');
-        if (adminButton) {
-            adminButton.style.display = isAdmin ? 'inline-flex' : 'none';
-        }
-    }
-
-    // אימות סשן מול השרת בטעינת הדף
-    async function verifyActiveSession() {
-        try {
-            // פנייה לשרת לבדיקת העוגייה המאובטחת
-            const res = await fetch('/api/auth/me', { credentials: 'include' });
-            // אם המשתמש לא מחובר עוברים לדף הכניסה
-            if (!res.ok) {
-                window.location.href = '../login/login.html';
-                return false;
-            }
-            // קריאת פרטי המשתמש מהשרת
-            const data = await res.json();
-            if (!data.authenticated) {
-                window.location.href = '../login/login.html';
-                return false;
-            }
-            // עדכון ממשק המשתמש בפרטים המאומתים מהשרת
-            applyUserProfile(data.email, data.username || data.fullName, data.isAdmin);
-            return true;
-        } catch (e) {
-            // במקרה של תקלה חוזרים לדף ההתחברות
-            window.location.href = '../login/login.html';
-            return false;
-        }
-    }
-
-    // --------------- בדיקת תקינות השרת בזמן אמת ---------------
-
-    // פונקציה שבודקת האם השרת פעיל ומעדכנת את התגית בסרגל
-    async function verifyServerLive() {
-        const dot = document.getElementById('server-pill-dot');
-        const text = document.getElementById('server-pill-text');
-
-        try {
-            // פנייה לנקודת הבדיקה בשרת
-            const res = await fetch('/api/health');
-            if (res.ok) {
-                dot.className = 'server-pill-dot online';
-                text.textContent = 'Server Online';
-            } else {
-                dot.className = 'server-pill-dot offline';
-                text.textContent = 'Server Disconnected';
-            }
-        } catch (e) {
-            dot.className = 'server-pill-dot offline';
-            text.textContent = 'Server Offline';
-        }
-    }
-
-    // --------------- ניהול אנשי קשר ושיחות ---------------
-
-    // מערך ששומר את אנשי הקשר האמיתיים
-    let contactsList = [];
-    // מזהה איש הקשר הפעיל כרגע
-    let activeContactKey = null;
-
-    // מאגר הודעות פרטי לכל איש קשר
-    let conversationsStore = {};
-
-    // צבעי אווטארים שונים שמתחלפים
-    const avatarColorClasses = ['avatar-blue', 'avatar-purple', 'avatar-green', 'avatar-amber'];
-
-    // פונקציה לשליפת אנשי קשר אמיתיים ממסד הנתונים
-    async function loadRealContacts() {
-        const loader = document.getElementById('contacts-loading');
-        const container = document.getElementById('chat-list');
-        const reloadIcon = document.getElementById('reload-icon');
-
-        reloadIcon.classList.add('fa-spin');
-        loader.style.display = 'flex';
-
-        try {
-            // קריאה לנקודה המאובטחת ששולפת רק שמות תצוגה של אנשי קשר
-            const res = await fetch('/api/contacts', { credentials: 'include' });
-            if (res.ok) {
-                const dbContacts = await res.json();
-                if (dbContacts.length > 0) {
-                    contactsList = dbContacts.map((u, idx) => {
-                        const name = u.name || 'User';
-                        return {
-                            key: u.key,
-                            name: name,
-                            email: '',
-                            avatar: name.substring(0, 2).toUpperCase(),
-                            color: avatarColorClasses[idx % avatarColorClasses.length],
-                            status: u.is_verified ? 'online' : 'offline',
-                            preview: 'Secure session active'
-                        };
-                    });
-                } else {
-                    contactsList = getDefaultContacts();
-                }
-            } else {
-                contactsList = getDefaultContacts();
-            }
-        } catch (err) {
-            contactsList = getDefaultContacts();
-        } finally {
-            reloadIcon.classList.remove('fa-spin');
-            loader.style.display = 'none';
-            // יצירת שיחות ברירת מחדל לאנשי הקשר
-            initConversations();
-            // הצגת אנשי הקשר במסך
-            renderContactsFeed(contactsList);
-        }
-    }
-
-    // אנשי קשר ברירת מחדל אם השרת עדיין לא מכיל משתמשים נוספים
-    function getDefaultContacts() {
-        return [
-            {
-                key: 'david.cohen@gmail.com',
-                name: 'David Cohen',
-                email: 'david.cohen@gmail.com',
-                avatar: 'DC',
-                color: 'avatar-blue',
-                status: 'online',
-                preview: 'Perfect, talk to you later'
-            },
-            {
-                key: 'alex.smith@gmail.com',
-                name: 'Alex Smith',
-                email: 'alex.smith@gmail.com',
-                avatar: 'AS',
-                color: 'avatar-purple',
-                status: 'online',
-                preview: 'Great, thanks for the update'
-            },
-            {
-                key: 'maria.klein@gmail.com',
-                name: 'Maria Klein',
-                email: 'maria.klein@gmail.com',
-                avatar: 'MK',
-                color: 'avatar-green',
-                status: 'offline',
-                preview: 'See you tomorrow morning'
-            },
-            {
-                key: 'ron.kim@gmail.com',
-                name: 'Ron Kim',
-                email: 'ron.kim@gmail.com',
-                avatar: 'RK',
-                color: 'avatar-amber',
-                status: 'online',
-                preview: 'Sounds good to me'
-            }
-        ];
-    }
-
-    // אתחול היסטוריית השיחות הראשונית
-    function initConversations() {
-        contactsList.forEach(c => {
-            if (!conversationsStore[c.key]) {
-                // בדיקה אם קיימת שיחה שמורה בסשן
-                const saved = sessionStorage.getItem('chat_' + c.key);
-                if (saved) {
-                    try {
-                        conversationsStore[c.key] = JSON.parse(saved);
-                    } catch (e) {
-                        conversationsStore[c.key] = createInitialMessages(c.name);
-                    }
-                } else {
-                    conversationsStore[c.key] = createInitialMessages(c.name);
-                }
-            }
-        });
-    }
-
-    // יצירת הודעות פתיחה אמיתיות וטבעיות
-    function createInitialMessages(name) {
-        return [
-            {
-                text: `Hello, how are you doing today?`,
-                time: '10:22',
-                outgoing: false
-            },
-            {
-                text: `Hey ${name}, everything is working smoothly.`,
-                time: '10:24',
-                outgoing: true
-            },
-            {
-                text: `Perfect, talk to you later`,
-                time: '10:25',
-                outgoing: false
-            }
-        ];
-    }
-
-    // הצגת אנשי הקשר ברשימה השמאלית
-    function renderContactsFeed(items) {
-        const container = document.getElementById('chat-list');
-        container.innerHTML = '';
-
-        items.forEach((c, i) => {
-            const itemDiv = document.createElement('div');
-            itemDiv.className = 'chat-item' + (c.key === activeContactKey || (!activeContactKey && i === 0) ? ' active' : '');
-            itemDiv.setAttribute('data-key', c.key);
-
-            const statusDotHtml = (c.status === 'online') ? '<span class="status-dot"></span>' : '';
-
-            itemDiv.innerHTML = `
-                <div class="chat-avatar ${c.color}">
-                    ${escapeHtml(c.avatar)}
-                    ${statusDotHtml}
-                </div>
-                <div class="chat-details">
-                    <div class="chat-title-row">
-                        <span class="chat-name">${escapeHtml(c.name)}</span>
-                        <span class="chat-time">10:25</span>
-                    </div>
-                    <div class="chat-subtitle-row">
-                        <span class="chat-preview" id="preview-${escapeHtml(c.key)}">${escapeHtml(c.preview)}</span>
-                    </div>
-                </div>
-            `;
-
-            // לחיצה על איש הקשר מחליפה את השיחה הפעילה
-            itemDiv.addEventListener('click', function () {
-                activateContact(c.key);
-            });
-
-            container.appendChild(itemDiv);
-        });
-
-        // פתיחת השיחה הראשונה כברירת מחדל
-        if (!activeContactKey && items.length > 0) {
-            activateContact(items[0].key);
-        }
-    }
-
-    // פונקציה להפעלת שיחה עם איש קשר נבחר
-    function activateContact(key) {
-        activeContactKey = key;
-
-        // עדכון סימון פעיל ברשימה
-        const allItems = document.querySelectorAll('.chat-item');
-        allItems.forEach(el => {
-            if (el.getAttribute('data-key') === key) {
-                el.classList.add('active');
-            } else {
-                el.classList.remove('active');
-            }
-        });
-
-        // מציאת פרטי איש הקשר
-        const contact = contactsList.find(c => c.key === key);
-        if (!contact) return;
-
-        // עדכון הכותרת של חלון השיחה
-        document.getElementById('active-name').textContent = contact.name;
-        document.getElementById('active-avatar').textContent = contact.avatar;
-        document.getElementById('active-avatar').className = 'header-avatar ' + contact.color;
-        document.getElementById('active-status').textContent = contact.status;
-
-        // טעינת ההודעות של אותו איש קשר
-        renderMessagesForContact(key);
-    }
-
-    // אייקון ה-וי הוואטסאפי המקורי בקוד SVG וקטורי צמוד
-    const waDoubleCheckSvg = `
-        <span class="read-receipt" title="Read">
-            <svg class="wa-check-svg" viewBox="0 0 18 12" fill="none">
-                <path d="M1.2 6.2L4.8 9.8L12.3 2.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M5.7 6.2L9.3 9.8L16.8 2.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-        </span>
-    `;
-
-    // הצגת כל ההודעות של השיחה הנבחרת
-    function renderMessagesForContact(key) {
-        const flow = document.getElementById('messages-flow');
-        flow.innerHTML = `
-            <div class="date-badge">
-                <span>Today</span>
+<!-- מסך שער אימות שש קוביות לפני פתיחת הצאט -->
+<div class="chat-gate-overlay" id="chat-gate-overlay" dir="ltr" style="display: none;">
+    <div class="chat-gate-card">
+        <div class="chat-gate-brand">
+            <span>ShadowNet</span>
+        </div>
+        <h2>Verify Chat Access</h2>
+        <p class="chat-gate-sub">Enter the 6-digit code sent to <strong id="chat-gate-email" class="chat-gate-email">your email</strong></p>
+        <div class="chat-gate-timer">
+            <i class="fa-regular fa-clock"></i>
+            <span>Expires in <strong id="chat-gate-countdown">05:00</strong> &bull; 3 attempts</span>
+        </div>
+        <div class="chat-gate-msg" id="chat-gate-msg" style="display: none;"></div>
+        <form onsubmit="return verifyChatGateCode(event)">
+            <div class="chat-gate-boxes" id="chat-gate-boxes" dir="ltr">
+                <input type="text" class="chat-gate-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+                <input type="text" class="chat-gate-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+                <input type="text" class="chat-gate-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+                <input type="text" class="chat-gate-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+                <input type="text" class="chat-gate-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+                <input type="text" class="chat-gate-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
             </div>
-        `;
+            <button type="submit" class="chat-gate-btn" id="chat-gate-submit">Unlock Chat</button>
+        </form>
+        <div class="chat-gate-actions">
+            <a href="../admin/admin.html" class="chat-gate-link">Back to Admin</a>
+            <button type="button" class="chat-gate-link-btn" onclick="sendChatGateCode()">Resend code</button>
+        </div>
+    </div>
+</div>
 
-        const msgs = conversationsStore[key] || [];
-        msgs.forEach(m => {
-            const row = document.createElement('div');
-            row.className = 'msg-row ' + (m.outgoing ? 'outgoing' : 'incoming');
-
-            const checkmark = m.outgoing ? waDoubleCheckSvg : '';
-
-            row.innerHTML = `
-                <div class="msg-bubble">
-                    <span class="msg-text">${escapeHtml(m.text)}</span>
-                    <span class="msg-meta">
-                        <span class="msg-time-text">${escapeHtml(m.time)}</span>
-                        ${checkmark}
-                    </span>
-                </div>
-            `;
-            flow.appendChild(row);
-        });
-
-        // גלילה אוטומטית לסוף
-        flow.scrollTop = flow.scrollHeight;
-    }
-
-    // --------------- שליחת הודעה ומענה אינטראקטיבי ---------------
-
-    const msgInput = document.getElementById('message-input');
-    const sendBtn = document.getElementById('btn-send');
-
-    // פונקציה לשליחת הודעה חדשה לשיחה הפעילה
-    function sendCurrentMessage() {
-        const text = msgInput.value.trim();
-        if (!text || !activeContactKey) return;
-
-        const time = getNowClockTime();
-
-        // הוספת ההודעה למאגר השיחה
-        if (!conversationsStore[activeContactKey]) {
-            conversationsStore[activeContactKey] = [];
-        }
-
-        conversationsStore[activeContactKey].push({
-            text: text,
-            time: time,
-            outgoing: true
-        });
-
-        // שמירה בסשן
-        sessionStorage.setItem('chat_' + activeContactKey, JSON.stringify(conversationsStore[activeContactKey]));
-
-        // עדכון תצוגה מקדימה ברשימת אנשי הקשר
-        const previewElem = document.getElementById('preview-' + activeContactKey);
-        if (previewElem) {
-            previewElem.textContent = text;
-        }
-
-        // ניקוי שדה ההקלדה
-        msgInput.value = '';
-
-        // רינדור מחדש של ההודעות
-        renderMessagesForContact(activeContactKey);
-
-        // מענה אינטראקטיבי מהצד השני כעבור 1.5 שניות
-        triggerSimulatedReply(activeContactKey);
-    }
-
-    // מענה אוטומטי שגורם לצ'אט להרגיש חי ואמיתי לחלוטין
-    function triggerSimulatedReply(contactKey) {
-        setTimeout(() => {
-            // אם המשתמש עדיין באותה שיחה או שחזר אליה
-            const sampleReplies = [
-                'Got your message on the secure line.',
-                'Acknowledged. Encryption is verified.',
-                'All clear on this end, proceeding as planned.',
-                'Message received and decrypted properly.',
-                'Understood, standing by.'
-            ];
-            const randomReply = sampleReplies[Math.floor(Math.random() * sampleReplies.length)];
-            const replyTime = getNowClockTime();
-
-            if (conversationsStore[contactKey]) {
-                conversationsStore[contactKey].push({
-                    text: randomReply,
-                    time: replyTime,
-                    outgoing: false
-                });
-
-                sessionStorage.setItem('chat_' + contactKey, JSON.stringify(conversationsStore[contactKey]));
-
-                const previewElem = document.getElementById('preview-' + contactKey);
-                if (previewElem) {
-                    previewElem.textContent = randomReply;
-                }
-
-                if (activeContactKey === contactKey) {
-                    renderMessagesForContact(contactKey);
-                }
-            }
-        }, 1500);
-    }
-
-    // מאזיני שליחה בלחיצה ובאנטר
-    sendBtn.addEventListener('click', sendCurrentMessage);
-    msgInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && !e.shiftKey) {
-            e.preventDefault();
-            sendCurrentMessage();
-        }
-    });
-
-    // כפתור רענון אנשי קשר
-    document.getElementById('btn-reload-contacts').addEventListener('click', function () {
-        loadRealContacts();
-    });
-
-    // --------------- שדה חיפוש וסינון אנשי קשר ---------------
-
-    document.getElementById('search-input').addEventListener('input', function () {
-        const query = this.value.toLowerCase().trim();
-        const filtered = contactsList.filter(c => {
-            return (c.name || '').toLowerCase().includes(query) || (c.email || '').toLowerCase().includes(query);
-        });
-        renderContactsFeed(filtered);
-    });
-
-    // --------------- חלון הגדרות מודאלי ---------------
-
-    const settingsModal = document.getElementById('settings-modal');
-    document.getElementById('btn-open-settings').addEventListener('click', () => {
-        settingsModal.style.display = 'flex';
-    });
-    document.getElementById('btn-close-settings').addEventListener('click', () => {
-        settingsModal.style.display = 'none';
-    });
-    document.getElementById('btn-done-settings').addEventListener('click', () => {
-        settingsModal.style.display = 'none';
-    });
-    settingsModal.addEventListener('click', (e) => {
-        if (e.target === settingsModal) settingsModal.style.display = 'none';
-    });
-
-    // --------------- התנתקות מהחשבון ---------------
-
-    // התנתקות מסודרת מול השרת וניקוי הסשן
-    document.getElementById('btn-logout').addEventListener('click', async () => {
-        try {
-            // מחיקת עוגיית ההתחברות בשרת
-            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
-        } catch (e) {
-            // המשך ניקוי מקומי גם במקרה של תקלת תקשורת
-        }
-        // ניקוי זיכרון הדפדפן
-        sessionStorage.clear();
-        // מעבר חזרה לדף הכניסה
-        window.location.href = '../login/login.html';
-    });
-
-    // --------------- פונקציות עזר ---------------
-
-    function getNowClockTime() {
-        const d = new Date();
-        const h = String(d.getHours()).padStart(2, '0');
-        const m = String(d.getMinutes()).padStart(2, '0');
-        return `${h}:${m}`;
-    }
-
-    function escapeHtml(str) {
-        if (!str) return '';
-        return String(str)
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
-    }
-
-    // הפעלת אימות הסשן בדיקת השרת וטעינת אנשי הקשר עם עליית הדף
-    (async function initDashboard() {
-        // וידוא שהמשתמש מחובר מול השרת
-        const ok = await verifyActiveSession();
-        if (ok) {
-            // בדיקת מצב השרת
-            verifyServerLive();
-            // טעינת אנשי הקשר המורשים
-            loadRealContacts();
-        }
-    })();
-
-</script>
-
+<!-- טעינת הסקריפט -->
+<script src="dashboard.js?v=71"></script>
 </body>
 </html>

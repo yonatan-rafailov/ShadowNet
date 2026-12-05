@@ -1,13 +1,20 @@
 :root {
-    /* צבעי המותג המדויקים מלוגו המגן של ShadowNet */
-    --logo-blue: #0070f3; /* כחול רויאל חשמלי של המגן */
-    --logo-blue-deep: #0056cc; /* כחול עמוק להרחפה */
-    --logo-cyan: #00c6ff; /* תכלת / ציאן ניאון בוהק מהלוגו */
-    --logo-cyan-glow: #38bdf8; /* תכלת שמיים בוהק */
-    --logo-gradient: linear-gradient(135deg, #0066ff 0%, #00c6ff 100%); /* גרדיאנט המגן וה-S */
-    --logo-gradient-hover: linear-gradient(135deg, #0052d4 0%, #0099ff 100%);
-    --logo-shadow: 0 4px 16px rgba(0, 114, 255, 0.35);
-    --logo-shadow-hover: 0 6px 22px rgba(0, 114, 255, 0.5);
+    /* הצבע הכחול המדויק מתוך המילה Net בלוגו */
+    --logo-blue: #0F0F0F;
+    /* גוון מעט כהה יותר למעבר עכבר */
+    --logo-blue-deep: #27272A;
+    /* צבע משני זהה לצבע המותג המדויק */
+    --logo-cyan: #0F0F0F;
+    /* צבע זוהר עדין תואם */
+    --logo-cyan-glow: #38bdf8;
+    /* רקע אחיד בצבע המדויק של המילה Net */
+    --logo-gradient: #0F0F0F;
+    /* רקע כהה יותר במעבר עכבר */
+    --logo-gradient-hover: #27272A;
+    /* צל עדין תואם לצבע הלוגו */
+    --logo-shadow: 0 4px 14px rgba(15, 15, 15, 0.28);
+    /* צל מוגבר במעבר עכבר */
+    --logo-shadow-hover: 0 6px 18px rgba(15, 15, 15, 0.38);
 }
 
 * { /* איפוס כללי לכל הרכיבים בדף */
@@ -45,19 +52,32 @@ body { /* עיצוב גוף המסמך הראשי */
 /* ========================================================================= */
 /* אזור שמאל - בדיוק 50% מהמסך עם הלוגו החדש (מגן ShadowNet) */
 /* ========================================================================= */
-.brand-side { /* צד שמאל - תופס בדיוק חצי מסך */
-    width: 50vw; /* בדיוק 50% מרוחב המסך לחלוקת חצי-חצי */
-    flex: 0 0 50vw; /* קיבוע רוחב של 50% בדיוק ללא כיווץ */
-    height: 100vh; /* גובה מסך מלא */
-    background-color: #03060d; /* צבע שחור התואם בדיוק את רקע תמונת הלוגו */
-    display: flex; /* תצוגת פלקס */
-    flex-direction: column; /* סידור אנכי */
-    justify-content: center; /* מרכוז אנכי */
-    align-items: center; /* מרכוז אופקי */
-    position: relative; /* מיקום יחסי עבור שכבות */
-    overflow: hidden; /* חיתוך תוכן חורג */
-    padding: 0; /* ללא ריווח פנימי */
-    border-right: 1px solid #e2e8f0; /* קו הפרדה עדין ונקי בדיוק באמצע המסך */
+/* אזור שמאל תופס חצי מסך עם הילה כחולה עדינה מאחורי המגן */
+.brand-side {
+    /* רוחב חצי מסך */
+    width: 50vw;
+    /* קיבוע רוחב חצי מסך */
+    flex: 0 0 50vw;
+    /* גובה מסך מלא */
+    height: 100vh;
+    /* רקע מנטה-שמנת רך תואם לדשבורד */
+    background: linear-gradient(135deg, #D9EAE4 0%, #F1F3EA 52%, #DCE9E4 100%);
+    /* תצוגת פלקס */
+    display: flex;
+    /* כיוון אנכי */
+    flex-direction: column;
+    /* מירכוז אנכי */
+    justify-content: center;
+    /* מירכוז אופקי */
+    align-items: center;
+    /* מיקום יחסי */
+    position: relative;
+    /* הסתרת גלישה */
+    overflow: hidden;
+    /* ללא ריפוד פנימי */
+    padding: 0;
+    /* קו הפרדה דק במרכז */
+    border-right: 1px solid #e2e8f0;
 }
 
 .brand-content { /* מעטפת שקופה שמכסה את כל הצד השמאלי */
@@ -100,7 +120,7 @@ body { /* עיצוב גוף המסמך הראשי */
     width: 50vw; /* בדיוק 50% מרוחב המסך לחלוקת חצי-חצי */
     flex: 0 0 50vw; /* קיבוע רוחב של 50% בדיוק ללא כיווץ */
     height: 100vh; /* גובה מסך מלא */
-    background-color: #ffffff; /* רקע לבן נקי כפי שביקשת */
+    background-color: #ffffff; /* רקע לבן נקי */
     display: flex; /* סידור בפלקס */
     flex-direction: column; /* סידור אנכי */
     justify-content: center; /* מרכוז מושלם לגובה ללא צורך בגלילה */
@@ -153,7 +173,7 @@ body { /* עיצוב גוף המסמך הראשי */
 
 .login-form { /* טופס ההתחברות וההרשמה - צר ומדויק */
     width: 100%; /* רוחב מלא של המיכל */
-    max-width: 380px; /* רוחב צר ואלגנטי כפי שביקשת */
+    max-width: 380px; /* רוחב צר ואלגנטי */
 }
 
 .form-field { /* מעטפת שדה קלט */
@@ -162,14 +182,18 @@ body { /* עיצוב גוף המסמך הראשי */
     margin-bottom: 15px; /* מרווח תחתון מותאם ללא גלילה */
 }
 
-.field-label { /* תווית מעל שדה הקלט - בצבע כחול הלוגו */
-    display: block; /* שורה נפרדת */
-    font-size: 11px; /* גודל טקסט עדין ומדויק */
-    font-weight: 700; /* עובי מודגש */
-    color: var(--logo-blue); /* צבע כחול הלוגו */
-    margin-bottom: 6px; /* מרווח מהשדה */
-    text-transform: uppercase; /* אותיות גדולות באנגלית */
-    letter-spacing: 0.8px; /* רווח אותיות יוקרתי */
+/* תווית נקייה ומודרנית מעל שדה הקלט */
+.field-label {
+    /* תצוגה כשורה נפרדת */
+    display: block;
+    /* גודל גופן קריא ונעים */
+    font-size: 13px;
+    /* עובי חצי מודגש */
+    font-weight: 600;
+    /* צבע אפור כהה יוקרתי ונקי */
+    color: #334155;
+    /* מרווח מעל השדה */
+    margin-bottom: 6px;
 }
 
 .password-box { /* מעטפת שדה סיסמה עם אייקון עין */
@@ -183,17 +207,26 @@ body { /* עיצוב גוף המסמך הראשי */
     padding-right: 42px; /* מרווח ימני כדי שהעין לא תכסה את הטקסט */
 }
 
-.field-input { /* שדות הזנת המידע - עיצוב נקי וצר על רקע לבן */
-    width: 100%; /* רוחב מלא */
-    padding: 11px 14px; /* ריווח פנימי נוח */
-    background-color: #f8fafc; /* רקע אפור בהיר מאוד על לבן */
-    border: 1.5px solid #cbd5e1; /* מסגרת אפורה עדינה */
-    border-radius: 8px; /* פינות מעוגלות */
-
-    font-size: 14px; /* גודל פונט הקלדה */
-    color: #0f172a; /* צבע טקסט כהה קריא וברור על רקע לבן */
-    outline: none; /* הסרת מסגרת דפדפן ברירת מחדל */
-    transition: all 0.2s ease; /* אנימציית מעבר חלקה */
+/* שדה הזנת מידע נקי ומאוזן */
+.field-input {
+    /* רוחב מלא */
+    width: 100%;
+    /* ריפוד פנימי נוח */
+    padding: 11px 14px;
+    /* רקע בהיר עדין במנוחה */
+    background-color: #f8fafc;
+    /* מסגרת דקה ועדינה */
+    border: 1.5px solid #e2e8f0;
+    /* פינות מעוגלות */
+    border-radius: 10px;
+    /* גודל גופן הקלדה */
+    font-size: 14px;
+    /* צבע טקסט כהה קריא */
+    color: #0f172a;
+    /* ביטול מסגרת ברירת מחדל */
+    outline: none;
+    /* מעבר חלק */
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 /* ביטול אייקון העין השחור המובנה של דפדפני Edge ו-Windows */
@@ -218,37 +251,64 @@ body { /* עיצוב גוף המסמך הראשי */
     font-size: 13px; /* גודל טקסט הרמז */
 }
 
-.field-input:focus { /* בעת פוקוס והקלדה בשדה */
-    border-color: var(--logo-blue); /* מסגרת כחולה בוהקת בצבע הלוגו */
-    background-color: #ffffff; /* רקע לבן צח בפוקוס */
-    box-shadow: 0 0 0 3px rgba(0, 114, 255, 0.18); /* הילה כחולה עדינה */
+/* הדגשה נקייה בעת פוקוס והקלדה בשדה */
+.field-input:focus {
+    /* מסגרת כחולה נקייה */
+    border-color: #0F0F0F;
+    /* רקע לבן צח */
+    background-color: #ffffff;
+    /* הילת מיקוד עדינה */
+    box-shadow: 0 0 0 3px rgba(15, 15, 15, 0.12);
 }
 
-.eye-btn { /* כפתור הצגה והסתרת סיסמה - כפתור לחיץ נקי ומדויק */
-    position: absolute; /* מיקום מוחלט בתוך שדה הסיסמה */
-    right: 10px; /* הצמדה לצד ימין של השדה */
-    top: 50%; /* מרכוז אנכי מדויק */
-    transform: translateY(-50%); /* קיזוז אנכי */
-    cursor: pointer; /* סמן לחיצה */
-    color: var(--logo-blue); /* צבע כחול הלוגו של ShadowNet */
-    padding: 6px; /* שטח לחיצה נוח */
-    z-index: 25; /* שכבה עליונה מעל שדה הקלט */
-    pointer-events: auto; /* מאפשר לחיצה ישירה */
-    background: transparent; /* ללא רקע */
-    border: none; /* ללא מסגרת */
-    outline: none; /* ללא קו מתאר */
-    display: inline-flex; /* תצוגת פלקס */
-    align-items: center; /* מרכוז אנכי */
-    justify-content: center; /* מרכוז אופקי */
-    border-radius: 6px; /* פינות מעוגלות */
-    transition: all 0.2s ease; /* מעבר חלק בריחוף */
-    user-select: none; /* מניעת בחירת טקסט */
-    -webkit-user-select: none; /* תמיכה בדפדפני וובקיט */
+/* כפתור הצגה והסתרת סיסמה במראה נקי */
+.eye-btn {
+    /* מיקום מוחלט בצד ימין של השדה */
+    position: absolute;
+    /* מרחק מימין */
+    right: 10px;
+    /* מירכוז אנכי */
+    top: 50%;
+    /* תיקון מירכוז */
+    transform: translateY(-50%);
+    /* סמן לחיצה */
+    cursor: pointer;
+    /* צבע אפור עדין במנוחה */
+    color: #64748b;
+    /* ריפוד פנימי */
+    padding: 6px;
+    /* שכבה עליונה */
+    z-index: 25;
+    /* לחיצה ישירה */
+    pointer-events: auto;
+    /* ללא רקע */
+    background: transparent;
+    /* ללא מסגרת */
+    border: none;
+    /* ללא קו מתאר */
+    outline: none;
+    /* מירכוז אייקון */
+    display: inline-flex;
+    /* יישור אנכי */
+    align-items: center;
+    /* מירכוז אופקי */
+    justify-content: center;
+    /* פינות מעוגלות */
+    border-radius: 6px;
+    /* מעבר חלק */
+    transition: color 0.15s ease, background-color 0.15s ease;
+    /* מניעת בחירת טקסט */
+    user-select: none;
+    /* תמיכת דפדפן */
+    -webkit-user-select: none;
 }
 
-.eye-btn:hover { /* בריחוף מעל כפתור העין */
-    color: var(--logo-cyan); /* כחול הלוגו */
-    background-color: rgba(0, 114, 255, 0.08); /* רקע תכלת שקוף עדין */
+/* מעבר עכבר על כפתור העין */
+.eye-btn:hover {
+    /* צבע כחול עדין */
+    color: #0F0F0F;
+    /* רקע תכלת שקוף */
+    background-color: rgba(15, 15, 15, 0.08);
 }
 
 .eye-svg { /* עיצוב אייקון ה-SVG הפנימי של העין */
@@ -314,8 +374,8 @@ body { /* עיצוב גוף המסמך הראשי */
     color: #ffffff;
     /* ללא מסגרת */
     border: none;
-    /* פינות מעוגלות */
-    border-radius: 8px;
+    /* פינות מעוגלות התואמות לשדות הקלט */
+    border-radius: 10px;
     /* גודל גופן קריא */
     font-size: 14.5px;
     /* הדגשה מאוזנת */
@@ -332,14 +392,12 @@ body { /* עיצוב גוף המסמך הראשי */
 
 /* מעבר עכבר על כפתור השליחה */
 .submit-btn:hover {
-    /* הבלטה עדינה במעבר עכבר */
+    /* צבע כהה יותר בצבע המותג */
+    background: var(--logo-gradient-hover);
+    /* צל מוגבר בריחוף */
+    box-shadow: var(--logo-shadow-hover);
+    /* הרמה עדינה */
     transform: translateY(-1px);
-    /* העמקת הצל */
-    filter: brightness(1.04);
-}
-    background: var(--logo-gradient-hover); /* גוון עמוק יותר בלחיצה/ריחוף */
-    box-shadow: var(--logo-shadow-hover); /* צל מוגבר בריחוף */
-    transform: translateY(-1px); /* הרמה מיקרוסקופית */
 }
 
 .submit-btn:active { /* בלחיצה */
@@ -357,15 +415,23 @@ body { /* עיצוב גוף המסמך הראשי */
 }
 
 /* מצב הצלחה זוהר - כפתור נשאר ירוק ועשיר גם כשהוא מושבת בזמן הניתוב */
+/* מצב הצלחה של הכפתור נשאר בצבע הכחול של המערכת בלי ירוק */
 .submit-btn.btn-success,
 .submit-btn.btn-success:disabled {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
-    border: none !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4) !important;
+    /* רקע כחול תואם ללוגו */
+    background: #0F0F0F;
+    /* ללא מסגרת */
+    border: none;
+    /* טקסט לבן */
+    color: #ffffff;
+    /* צל כחול עדין */
+    box-shadow: var(--logo-shadow);
+    /* סמן רגיל */
     cursor: default;
-    opacity: 1 !important;
-    transform: none !important;
+    /* אטימות מלאה */
+    opacity: 1;
+    /* ללא הזזה */
+    transform: none;
 }
 
 /* ========================================================================= */
@@ -521,17 +587,17 @@ body { /* עיצוב גוף המסמך הראשי */
 /* עיצוב בעת לחיצה על קוביית הספרה */
 .otp-box-digit:focus {
     /* מסגרת כחולה חדה */
-    border-color: #0284c7;
+    border-color: #0F0F0F;
     /* רקע לבן נקי */
     background-color: #ffffff;
     /* טבעת מיקוד עדינה */
-    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    box-shadow: 0 0 0 3px rgba(15, 15, 15, 0.14);
 }
 
 /* עיצוב לקובייה שכבר הוזנה בה ספרה */
 .otp-box-digit.filled {
     /* מסגרת מודגשת */
-    border-color: #0284c7;
+    border-color: #0F0F0F;
     /* רקע לבן נקי */
     background-color: #ffffff;
     /* צבע טקסט כהה וחד */
@@ -592,18 +658,6 @@ body { /* עיצוב גוף המסמך הראשי */
 .back-step-btn:hover {
     color: #0f172a;
     background-color: #f1f5f9;
-}
-
-.dev-code-hint { /* תיבת רמז קוד לבדיקות */
-    background-color: rgba(0, 114, 255, 0.06); /* רקע תכלת בהיר */
-    border: 1px dashed var(--logo-blue); /* מסגרת מקווקוות כחולה */
-    border-radius: 8px; /* עיגול פינות */
-    padding: 8px 12px; /* ריווח פנימי */
-    font-size: 11px; /* גודל טקסט */
-    color: var(--logo-blue); /* צבע כחול */
-    margin-top: 10px; /* מרווח עליון */
-    display: none; /* מוסתר כברירת מחדל */
-    direction: rtl; /* עברית */
 }
 
 .back-to-login-box { /* קופסת קישור חזרה להתחברות */
@@ -673,14 +727,14 @@ body { /* עיצוב גוף המסמך הראשי */
     border: 1px solid #fecaca;
 }
 
-/* הודעת הצלחה עדינה ונקייה */
+/* הודעת הצלחה נקייה בגוון כחול עדין תואם למערכת ללא ירוק */
 .status-success {
-    /* רקע ירקרק עדין */
-    background-color: #ecfdf5;
-    /* צבע טקסט ירוק כהה */
-    color: #065f46;
-    /* מסגרת דקה אחידה */
-    border: 1px solid #a7f3d0;
+    /* רקע תכלת בהיר מאוד */
+    background-color: #f0f9ff;
+    /* צבע טקסט כחול כהה קריא */
+    color: #0369a1;
+    /* מסגרת תכלת עדינה */
+    border: 1px solid #bae6fd;
 }
 
 /* הודעות שגיאה מתחת לשדות ועיצוב אימות */
@@ -702,10 +756,24 @@ body { /* עיצוב גוף המסמך הראשי */
     box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12) !important;
 }
 
+/* שדה תקין נשאר במראה נקי ורגיל ללא מסגרת ירוקה */
 .field-input.input-valid {
-    border-color: #10b981 !important;
-    background-color: #fbfdfc !important;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12) !important;
+    /* שמירה על מסגרת רגילה עדינה */
+    border-color: #e2e8f0;
+    /* שמירה על רקע בהיר נקי */
+    background-color: #f8fafc;
+    /* ללא הילה ירוקה */
+    box-shadow: none;
+}
+
+/* שדה תקין בעת לחיצה מקבל מסגרת כחולה רגילה */
+.field-input.input-valid:focus {
+    /* מסגרת כחולה תואמת ללוגו */
+    border-color: #0F0F0F;
+    /* רקע לבן נקי */
+    background-color: #ffffff;
+    /* הילת מיקוד כחולה עדינה */
+    box-shadow: 0 0 0 3px rgba(15, 15, 15, 0.12);
 }
 
 .pass-strength-wrap {
@@ -790,7 +858,7 @@ body { /* עיצוב גוף המסמך הראשי */
 /* עיצוב הקישור בתוך שורת מדיניות הפרטיות */
 .legal-footer-note a {
     /* צבע כחול המותג */
-    color: #0284c7;
+    color: #0F0F0F;
     /* ללא קו תחתון */
     text-decoration: none;
     /* הדגשה קלה */
@@ -834,7 +902,7 @@ body { /* עיצוב גוף המסמך הראשי */
     /* גובה התיבה */
     height: 16px;
     /* צבע סימון תואם למערכת */
-    accent-color: #0284c7;
+    accent-color: #0F0F0F;
     /* סמן לחיצה */
     cursor: pointer;
 }
@@ -842,7 +910,7 @@ body { /* עיצוב גוף המסמך הראשי */
 /* קישור מדיניות הפרטיות ליד תיבת הסימון */
 .privacy-agree-label a {
     /* צבע כחול המותג */
-    color: #0284c7;
+    color: #0F0F0F;
     /* הדגשה קלה */
     font-weight: 600;
     /* ללא קו תחתון */

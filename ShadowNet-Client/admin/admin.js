@@ -1,17 +1,17 @@
 // כתובת שרת המערכת בזמן אמת
 const API_BASE = (window.location.port === '5000' || window.location.port === '7000') ? window.location.origin : 'http://localhost:5000';
 
-// מערך לשמירת רשימת המשתמשים שהגיעה מהשרת
+// מערך לשמירת רשימת המשתמשים שהתקבלה מהשרת
 let allUsers = [];
 
 // פונקציית עזר לניקוי תווים מסוכנים למניעת התקפות XSS
 function escapeHtml(text) {
     // יצירת אלמנט זמני לקידוד בטוח
     const div = document.createElement('div');
-    // השמת הטקסט כטקסט פשוט ולא כקוד
+    // השמת הטקסט כטקסט פשוט ולא כקוד HTML
     div.textContent = String(text ?? '');
-    // החזרת המחרוזת המקודדת
-    return div.innerHTML;
+    // החזרת המחרוזת המקודדת והבטוחה כולל גרשיים למאפייני HTML
+    return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 // בדיקת הרשאת מנהל מול השרת בעת טעינת העמוד
@@ -32,7 +32,7 @@ async function checkAdminAccessAndLoadProfile() {
         // בדיקה שהמשתמש מחובר והוא המנהל המורשה
         if (!data.authenticated || !data.isAdmin) {
             // הודעת חסימה למשתמש רגיל
-            alert('Access Denied. Admin only.');
+            alert('אין הרשאת מנהל לצפייה בדף זה');
             // מעבר לדף הצאט הרגיל
             window.location.href = '../dashboard/dashboard.html';
             // החזרת שקר
@@ -46,7 +46,7 @@ async function checkAdminAccessAndLoadProfile() {
         // שליפת אלמנט האות באוואטר
         const avatarEl = document.getElementById('adminAvatar');
         // קביעת שם תצוגה נקי
-        const displayName = data.fullName || data.username || 'Admin';
+        const displayName = data.fullName || data.username || 'מנהל מערכת';
 
         // הצגת השם בתפריט הצד
         if (nameEl) nameEl.innerText = displayName;
@@ -91,15 +91,15 @@ function switchView(viewName) {
         // סימון כפתור משתמשים כפעיל
         if (navUsers) navUsers.classList.add('active');
         // עדכון כותרת הדף
-        if (titleEl) titleEl.innerText = 'פאנל ניהול המשתמשים';
+        if (titleEl) titleEl.innerText = 'ניהול משתמשים';
     } else if (viewName === 'status') {
         // הצגת פאנל הסטטוס
         if (statusPanel) statusPanel.style.display = 'block';
         // סימון כפתור סטטוס כפעיל
         if (navStatus) navStatus.classList.add('active');
         // עדכון כותרת הדף
-        if (titleEl) titleEl.innerText = 'סטטוס שרת ותשתיות תקשורת';
-        // בדיקת חיבור חיה של השרת והמסד
+        if (titleEl) titleEl.innerText = 'סטטוס שרת ותשתיות';
+        // בדיקת חיבור חיה של השרת ומדידת זמן תגובה
         checkSystemStatus();
     }
 }
@@ -108,7 +108,7 @@ function switchView(viewName) {
 function updateDashboardStats(users) {
     // ספירת סך כל המשתמשים
     const total = users.length;
-    // ספירת המשתמשים שכבר התחברו או אומתו
+    // ספירת המשתמשים שכבר התחברו
     const online = users.filter(u => u.is_online).length;
 
     // שליפת אלמנט סך המשתמשים בכרטיס
@@ -147,7 +147,7 @@ function formatDate(dateString) {
     return `${day}/${month}/${year} ${hours}:${minutes}`;
 }
 
-// בנייה והצגה של שורות הטבלה לפי רשימת המשתמשים
+// בנייה והצגה של שורות הטבלה בעברית מלאה
 function renderUsers(users) {
     // שליפת גוף הטבלה
     const tableBody = document.getElementById('usersTableBody');
@@ -164,7 +164,7 @@ function renderUsers(users) {
     // אם אין משתמשים מציגים הודעה נקייה במרכז הטבלה
     if (!users || users.length === 0) {
         // שורת מידע ריקה
-        tableBody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 2.5rem;">לא נמצאו משתמשים להצגה</td></tr>';
+        tableBody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 32px;">לא נמצאו משתמשים להצגה</td></tr>';
         // סיום הפונקציה
         return;
     }
@@ -178,16 +178,16 @@ function renderUsers(users) {
         // חישוב האות הראשונה לאוואטר
         const firstLetter = displayUsername.charAt(0).toUpperCase();
 
-        // הכנת תג מצב חיבור ירוק או אפור
+        // הכנת תג מצב חיבור בעברית
         const statusBadge = user.is_online
-            ? '<span class="status-badge online"><span class="status-dot"></span>Online</span>'
-            : '<span class="status-badge offline"><span class="status-dot"></span>Offline</span>';
+            ? '<span class="badge-pill success"><span class="status-dot-sm green"></span> מחובר</span>'
+            : '<span class="badge-pill neutral"><span class="status-dot-sm gray"></span> לא מחובר</span>';
 
-        // הכנת תג אימות אימייל
+        // הכנת תג אימות אימייל בעברית
         const isVerified = user.is_verified !== false;
         const verificationBadge = isVerified
-            ? '<span class="verified-badge"><i class="fa-solid fa-circle-check"></i> Verified</span>'
-            : '<span class="unverified-badge"><i class="fa-solid fa-clock"></i> Pending</span>';
+            ? '<span class="badge-pill success"><i class="fa-solid fa-check"></i> מאומת</span>'
+            : '<span class="badge-pill warning"><i class="fa-regular fa-clock"></i> ממתין</span>';
 
         // ניקוי כל נתוני המשתמש לפני הכנסה לטבלה למניעת XSS
         const safeId = escapeHtml(user.id);
@@ -195,7 +195,6 @@ function renderUsers(users) {
         const safeFullName = escapeHtml(displayFullName);
         const safeUsername = escapeHtml(displayUsername);
         const safeEmail = escapeHtml(user.email);
-        const safeEnc = escapeHtml(user.password_hash || user.passwordHash || 'Protected');
         const safeLastLogin = escapeHtml(formatDate(user.last_login || user.lastLogin));
         const safeCreatedAt = escapeHtml(formatDate(user.created_at || user.createdAt));
 
@@ -203,28 +202,28 @@ function renderUsers(users) {
         const row = document.createElement('tr');
         // מילוי תאי השורה בנתונים הנקיים
         row.innerHTML = `
-            <td style="font-weight: 700; color: var(--text-secondary);">${safeId}</td>
+            <td class="cell-id">#${safeId}</td>
             <td>
                 <div class="user-cell">
                     <div class="avatar-circle">${safeFirstLetter}</div>
                     <div class="user-info-text">
                         <span class="user-full-name">${safeFullName}</span>
-                        <span class="user-username">@${safeUsername}</span>
+                        <span class="user-username" dir="ltr" style="text-align: right;">@${safeUsername}</span>
                     </div>
                 </div>
             </td>
-            <td style="font-weight: 600; color: var(--text-primary);">${safeEmail}</td>
+            <td class="cell-email" dir="ltr" style="text-align: right;">${safeEmail}</td>
             <td>${verificationBadge}</td>
             <td>${statusBadge}</td>
-            <td><code class="hash-code" title="${safeEnc}">${safeEnc}</code></td>
-            <td style="color: var(--text-secondary); font-size: 0.85rem;" title="${safeLastLogin}">${safeCreatedAt}</td>
+            <td><span class="enc-badge" dir="ltr">PBKDF2</span></td>
+            <td class="cell-date" title="${safeLastLogin}">${safeCreatedAt}</td>
             <td style="text-align: center;">
                 <div class="action-buttons-group">
-                    <button class="btn-edit" onclick="openEditModal(${Number(user.id)})" title="ערוך שם משתמש">
-                        <i class="fa-solid fa-pen-to-square"></i>
+                    <button class="btn-icon-action edit" onclick="openEditModal(${Number(user.id)})" title="עריכת שם">
+                        <i class="fa-solid fa-pen"></i>
                     </button>
-                    <button class="btn-delete" onclick="deleteUser(${Number(user.id)})" title="מחק משתמש">
-                        <i class="fa-solid fa-trash-can"></i>
+                    <button class="btn-icon-action delete" onclick="deleteUser(${Number(user.id)})" title="מחיקת משתמש">
+                        <i class="fa-regular fa-trash-can"></i>
                     </button>
                 </div>
             </td>
@@ -249,7 +248,7 @@ async function fetchUsers() {
     // הצגת הודעת טעינה אם עדיין אין נתונים
     if (tableBody && allUsers.length === 0) {
         // שורת טעינה זמנית
-        tableBody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-secondary); padding: 2.5rem;"><i class="fa-solid fa-spinner fa-spin"></i> טוען נתונים מהשרת...</td></tr>';
+        tableBody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-muted); padding: 32px;"><i class="fa-solid fa-spinner fa-spin"></i> טוען נתונים מהשרת...</td></tr>';
     }
 
     try {
@@ -278,7 +277,7 @@ async function fetchUsers() {
         // הצגת הודעת שגיאה נקייה בטבלה במקרה של תקלה
         if (tableBody) {
             // שימוש בניקוי טקסט למניעת הזרקת קוד
-            tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #ef4444; padding: 2.5rem;">שגיאה בטעינת נתונים ${escapeHtml(err.message)}</td></tr>`;
+            tableBody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--red-text); padding: 32px;">שגיאה בטעינת נתונים ${escapeHtml(err.message)}</td></tr>`;
         }
     } finally {
         // עצירת סיבוב האייקון בסיום
@@ -346,7 +345,9 @@ async function deleteUser(userId) {
         // אם המחיקה הצליחה מרעננים את הטבלה
         if (response.ok && data.success) {
             // טעינה מחדש של הרשימה
-            fetchUsers();
+            await fetchUsers();
+            // הודעת אישור צפה
+            showToast('המשתמש נמחק מהמערכת');
         } else {
             // הצגת סיבת השגיאה
             alert(data.message || 'שגיאה במחיקת המשתמש');
@@ -357,7 +358,7 @@ async function deleteUser(userId) {
     }
 }
 
-// בדיקת תקינות השרת ומסד הנתונים בזמן אמת
+// בדיקת תקינות השרת ומדידת זמן תגובה אמיתי
 async function checkSystemStatus() {
     // שליפת אלמנט מצב השרת
     const socketStatusDisplay = document.getElementById('socketStatusDisplay');
@@ -365,45 +366,62 @@ async function checkSystemStatus() {
     const dbStatusDisplay = document.getElementById('dbStatusDisplay');
     // שליפת כרטיס הסטטוס העליון
     const kpiDbStatus = document.getElementById('kpiDbStatus');
+    // שליפת תצוגת זמן התגובה
+    const latencyEl = document.getElementById('serverLatencyDisplay');
+    // שליפת תגית הסטטוס בכותרת הדף
+    const headerPill = document.getElementById('headerStatusPill');
+    // שליפת הנקודה בכותרת הדף
+    const headerDot = document.getElementById('headerStatusDot');
+    // שליפת הטקסט בכותרת הדף
+    const headerText = document.getElementById('headerStatusText');
+
+    // מדידת זמן התחלה לפני הפנייה לשרת
+    const startTime = performance.now();
 
     try {
         // פנייה לנקודת הבדיקה של השרת
-        const response = await fetch(`${API_BASE}/api/health`);
+        const response = await fetch(`${API_BASE}/api/health`, { cache: 'no-store' });
+        // חישוב זמן התגובה באלפיות שנייה
+        const latencyMs = Math.max(1, Math.round(performance.now() - startTime));
+
         // אם השרת ענה בתקינות
         if (response.ok) {
-            // סימון ירוק לשרת
-            if (socketStatusDisplay) socketStatusDisplay.innerHTML = '<span class="status-dot-circle green"></span> מחובר ותקין';
+            // סימון ירוק בעברית לשרת ולמסד במסך התשתיות
+            if (socketStatusDisplay) socketStatusDisplay.innerHTML = '<span class="status-dot-sm green"></span> מחובר ותקין';
             // סימון ירוק למסד
-            if (dbStatusDisplay) dbStatusDisplay.innerHTML = '<span class="status-dot-circle green"></span> מחובר ותקין';
+            if (dbStatusDisplay) dbStatusDisplay.innerHTML = '<span class="status-dot-sm green"></span> מחובר ותקין';
             // עדכון הכרטיס העליון
-            if (kpiDbStatus) kpiDbStatus.innerText = 'PostgreSQL מחובר';
+            if (kpiDbStatus) {
+                kpiDbStatus.innerText = 'מחובר';
+                kpiDbStatus.style.color = 'var(--green-text)';
+            }
+            // הצגת זמן התגובה האמיתי
+            if (latencyEl) latencyEl.innerText = `${latencyMs} ms`;
+            // עדכון תגית הכותרת העליונה
+            if (headerPill) headerPill.classList.remove('offline');
+            if (headerDot) headerDot.className = 'status-dot-sm green';
+            if (headerText) headerText.innerText = 'שרת פעיל';
         } else {
             // זריקת שגיאה אם התשובה לא תקינה
             throw new Error('Offline');
         }
     } catch (err) {
-        // סימון אדום אם השרת מנותק
-        if (socketStatusDisplay) socketStatusDisplay.innerHTML = '<span class="status-dot-circle red"></span> השרת מנותק';
+        // סימון אדום בעברית אם השרת מנותק
+        if (socketStatusDisplay) socketStatusDisplay.innerHTML = '<span class="status-dot-sm red"></span> מנותק';
         // סימון אדום למסד
-        if (dbStatusDisplay) dbStatusDisplay.innerHTML = '<span class="status-dot-circle red"></span> מנותק';
+        if (dbStatusDisplay) dbStatusDisplay.innerHTML = '<span class="status-dot-sm red"></span> מנותק';
         // עדכון הכרטיס העליון
-        if (kpiDbStatus) kpiDbStatus.innerText = 'מנותק';
+        if (kpiDbStatus) {
+            kpiDbStatus.innerText = 'מנותק';
+            kpiDbStatus.style.color = 'var(--red-text)';
+        }
+        // איפוס זמן תגובה
+        if (latencyEl) latencyEl.innerText = '-- ms';
+        // עדכון תגית הכותרת העליונה למצב מנותק
+        if (headerPill) headerPill.classList.add('offline');
+        if (headerDot) headerDot.className = 'status-dot-sm red';
+        if (headerText) headerText.innerText = 'שרת מנותק';
     }
-}
-
-// התנתקות מסודרת מפאנל הניהול ומחיקת העוגייה בשרת
-async function handleLogout() {
-    try {
-        // בקשת התנתקות לשרת למחיקת העוגייה
-        await fetch(`${API_BASE}/api/auth/logout`, { method: 'POST', credentials: 'include' });
-    } catch (e) {
-        // המשך ניקוי גם אם השרת לא הגיב
-    }
-
-    // ניקוי זיכרון הסשן בדפדפן
-    sessionStorage.clear();
-    // מעבר חזרה לדף הכניסה
-    window.location.href = '../login/login.html';
 }
 
 // הצגת הודעת חיווי צפה וקצרה למנהל
@@ -428,13 +446,13 @@ function showToast(message) {
 async function refreshAllData() {
     // שליפת רשימת המשתמשים העדכנית מהמסד
     await fetchUsers();
-    // בדיקה מחודשת של חיבור השרת ומסד הנתונים
+    // בדיקה מחודשת של חיבור השרת ומדידת זמן תגובה
     await checkSystemStatus();
     // הצגת הודעת אישור שהרענון הושלם
     showToast('הנתונים רועננו בהצלחה');
 }
 
-// פתיחת חלון עריכת שם מלא וכינוי עבור משתמש מסוים
+// פתיחת חלון עריכת שם מלא ושם משתמש
 function openEditModal(userId) {
     // איתור המשתמש הנבחר מתוך המערך השמור
     const user = allUsers.find(u => Number(u.id) === Number(userId));
@@ -465,7 +483,7 @@ async function saveEditedUser(event) {
     const userId = document.getElementById('editUserId').value;
     // קריאת השם המלא החדש
     const fullName = document.getElementById('editFullName').value.trim();
-    // קריאת הכינוי החדש
+    // קריאת שם המשתמש החדש
     const username = document.getElementById('editUsername').value.trim();
     // שליפת כפתור השמירה
     const saveBtn = document.getElementById('saveEditBtn');
@@ -507,6 +525,21 @@ async function saveEditedUser(event) {
         // החזרת כפתור השמירה לפעולה
         if (saveBtn) saveBtn.disabled = false;
     }
+}
+
+// התנתקות מסודרת מפאנל הניהול ומחיקת העוגייה בשרת
+async function handleLogout() {
+    try {
+        // בקשת התנתקות לשרת למחיקת העוגייה
+        await fetch(`${API_BASE}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+    } catch (e) {
+        // המשך ניקוי גם אם השרת לא הגיב
+    }
+
+    // ניקוי זיכרון הסשן בדפדפן
+    sessionStorage.clear();
+    // מעבר חזרה לדף הכניסה
+    window.location.href = '../login/login.html';
 }
 
 // הפעלה אוטומטית בטעינת העמוד

@@ -62,11 +62,11 @@ function isValidEmail(email) {
 }
 
 /**
- * בדיקת חוקי סיסמה:
- * - לפחות 6 תווים
+ * בדיקת חוקי סיסמה
+ * - לפחות 8 תווים
  * - לפחות אות אחת באנגלית
  * - לפחות מספר אחד או תו מיוחד
- * @param {string} password - הסיסמה לבדיקה
+ * @param {string} password הסיסמה לבדיקה
  */
 function validatePasswordRules(password) {
     // בדיקה שהוזנה סיסמה
@@ -74,21 +74,36 @@ function validatePasswordRules(password) {
         return { ok: false, msg: 'Password is required' };
     }
 
-    // בדיקת אורך מינימלי של 8 תווים לחיזוק האבטחה
+    // חסימת תווים בעברית או רווחים ואישור תווים באנגלית בלבד
+    if (!/^[\x21-\x7E]+$/.test(password)) {
+        return { ok: false, msg: 'Password must use English letters, numbers, and symbols only' };
+    }
+
+    // בדיקת אורך מינימלי של שמונה תווים לחיזוק האבטחה
     if (password.length < 8) {
         return { ok: false, msg: 'Password must be at least 8 characters' };
     }
 
-    const hasLetter = /[a-zA-Z]/.test(password); // בדיקה לקיום אות
-    const hasDigit = /[0-9]/.test(password); // בדיקה לקיום ספרה
-    const hasSymbol = /[^a-zA-Z0-9]/.test(password); // בדיקה לקיום תו מיוחד
+    // בדיקה לקיום אות באנגלית
+    const hasLetter = /[a-zA-Z]/.test(password);
+    // בדיקה לקיום אות גדולה באנגלית
+    const hasUpper = /[A-Z]/.test(password);
+    // בדיקה לקיום ספרה
+    const hasDigit = /[0-9]/.test(password);
+    // בדיקה לקיום תו מיוחד באנגלית
+    const hasSymbol = /[^a-zA-Z0-9]/.test(password);
 
-    // חובה אות באנגלית
+    // חובה לפחות אות אחת באנגלית
     if (!hasLetter) {
-        return { ok: false, msg: 'Password must include at least one letter (a-z)' };
+        return { ok: false, msg: 'Password must include at least one English letter (a-z)' };
     }
 
-    // חובה מספר או תו מיוחד
+    // חובה לפחות אות גדולה אחת באנגלית
+    if (!hasUpper) {
+        return { ok: false, msg: 'Password must include at least one uppercase letter (A-Z)' };
+    }
+
+    // חובה לפחות ספרה או תו מיוחד באנגלית
     if (!hasDigit && !hasSymbol) {
         return { ok: false, msg: 'Password must include at least one number or special character (!@#$...)' };
     }

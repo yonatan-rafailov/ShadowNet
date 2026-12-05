@@ -1,337 +1,337 @@
-// ייבוא ספריית הבסיס של המערכת
 using System;
-// ייבוא ספריית כתובות הרשת
 using System.Net;
-// ייבוא ספריית הסוקטים לתקשורת ישירה
 using System.Net.Sockets;
-// ייבוא ספריית ההצפנה של מיקרוסופט
 using System.Security.Cryptography;
-// ייבוא ספריית קידוד הטקסט
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
-// הגדרת מרחב השמות של דמו הסוקטים
 namespace TacticalSocketDemo;
 
-// מחלקה ראשית לתקשורת סוקטים מוצפנת ומאובטחת
+// סוגי הודעות בפרוטוקול התקשורת הבינארי
+public enum PacketType : byte
+{
+    Handshake = 0,
+    Auth = 1,
+    Chat = 2,
+    Ping = 3,
+    Ack = 4,
+    Error = 5
+}
+
+// ממשק להצפנה ופענוח של חבילות תקשורת
+public interface ITacticalCipher
+{
+    byte[] Encrypt(byte[] plainBytes);
+    byte[] Decrypt(byte[] encryptedBytes);
+}
+
+// מימוש הצפנה דינמית לכל חיבור עם ECDH HKDF ו-AES-256-GCM
+public class AesGcmTacticalCipher : ITacticalCipher
+{
+    private readonly byte[] _key;
+
+    public AesGcmTacticalCipher(byte[] derivedKey)
+    {
+        _key = derivedKey;
+    }
+
+    public byte[] Encrypt(byte[] plainBytes)
+    {
+        byte[] nonce = RandomNumberGenerator.GetBytes(12);
+        byte[] tag = new byte[16];
+        byte[] cipher = new byte[plainBytes.Length];
+        using var aes = new AesGcm(_key, 16);
+        aes.Encrypt(nonce, plainBytes, cipher, tag);
+
+        byte[] combined = new byte[12 + 16 + cipher.Length];
+        Buffer.BlockCopy(nonce, 0, combined, 0, 12);
+        Buffer.BlockCopy(tag, 0, combined, 12, 16);
+        Buffer.BlockCopy(cipher, 0, combined, 28, cipher.Length);
+        return combined;
+    }
+
+    public byte[] Decrypt(byte[] encryptedBytes)
+    {
+        if (encryptedBytes.Length < 28) throw new CryptographicException("Invalid frame.");
+        byte[] nonce = encryptedBytes[..12];
+        byte[] tag = encryptedBytes[12..28];
+        byte[] cipher = encryptedBytes[28..];
+        byte[] plain = new byte[cipher.Length];
+        using var aes = new AesGcm(_key, 16);
+        aes.Decrypt(nonce, cipher, tag, plain);
+        return plain;
+    }
+}
+
+// מחלקת עזר למסגור חבילות והחלפת מפתחות ECDH לכל חיבור
+public static class PacketFraming
+{
+    private const int MaxPacketBytes = 8192;
+
+    public static ITacticalCipher PerformEcdhHandshake(Socket socket, bool isServer)
+    {
+        using var ecdh = ECDiffieHellman.Create(ECCurve.NamedCurves.nistP256);
+        byte[] myPub = ecdh.PublicKey.ExportSubjectPublicKeyInfo();
+        byte[] peerPub;
+
+        if (isServer)
+        {
+            SendRaw(socket, PacketType.Handshake, myPub);
+            peerPub = ReceiveRaw(socket);
+        }
+        else
+        {
+            peerPub = ReceiveRaw(socket);
+            SendRaw(socket, PacketType.Handshake, myPub);
+        }
+
+        using var peerKey = ECDiffieHellman.Create();
+        peerKey.ImportSubjectPublicKeyInfo(peerPub, out _);
+        byte[] shared = ecdh.DeriveKeyMaterial(peerKey.PublicKey);
+        byte[] derived = HKDF.DeriveKey(HashAlgorithmName.SHA256, shared, 32,
+            Encoding.UTF8.GetBytes("TacticalSocket-ECDH"), Encoding.UTF8.GetBytes("SessionKey"));
+        return new AesGcmTacticalCipher(derived);
+    }
+
+    public static void SendFrame(Socket socket, ITacticalCipher cipher, PacketType type, int seq, string message)
+    {
+        byte[] msgBytes = Encoding.UTF8.GetBytes(message);
+        byte[] withSeq = new byte[4 + msgBytes.Length];
+        Buffer.BlockCopy(BitConverter.GetBytes(seq), 0, withSeq, 0, 4);
+        Buffer.BlockCopy(msgBytes, 0, withSeq, 4, msgBytes.Length);
+
+        byte[] encrypted = cipher.Encrypt(withSeq);
+        SendRaw(socket, type, encrypted);
+    }
+
+    public static (PacketType Type, int Seq, string Message)? ReceiveFrame(Socket socket, ITacticalCipher cipher)
+    {
+        byte[] header = ReceiveExact(socket, 5);
+        if (header.Length < 5) return null;
+
+        PacketType type = (PacketType)header[0];
+        int length = BitConverter.ToInt32(header, 1);
+        if (length < 32 || length > MaxPacketBytes)
+        {
+            throw new InvalidOperationException("Frame length out of bounds.");
+        }
+
+        byte[] payload = ReceiveExact(socket, length);
+        if (payload.Length < length) return null;
+
+        byte[] plainWithSeq = cipher.Decrypt(payload);
+        if (plainWithSeq.Length < 4) return null;
+
+        int seq = BitConverter.ToInt32(plainWithSeq, 0);
+        string msg = Encoding.UTF8.GetString(plainWithSeq, 4, plainWithSeq.Length - 4);
+        return (type, seq, msg);
+    }
+
+    private static void SendRaw(Socket socket, PacketType type, byte[] data)
+    {
+        byte[] lenBytes = BitConverter.GetBytes(data.Length);
+        byte[] frame = new byte[1 + 4 + data.Length];
+        frame[0] = (byte)type;
+        Buffer.BlockCopy(lenBytes, 0, frame, 1, 4);
+        Buffer.BlockCopy(data, 0, frame, 5, data.Length);
+        socket.Send(frame);
+    }
+
+    private static byte[] ReceiveRaw(Socket socket)
+    {
+        byte[] header = ReceiveExact(socket, 5);
+        if (header.Length < 5) throw new InvalidOperationException("Handshake header missing.");
+        int len = BitConverter.ToInt32(header, 1);
+        if (len <= 0 || len > MaxPacketBytes) throw new InvalidOperationException("Invalid handshake length.");
+        return ReceiveExact(socket, len);
+    }
+
+    private static byte[] ReceiveExact(Socket socket, int length)
+    {
+        byte[] buffer = new byte[length];
+        int offset = 0;
+        while (offset < length)
+        {
+            int read = socket.Receive(buffer, offset, length - offset, SocketFlags.None);
+            if (read <= 0) return Array.Empty<byte>();
+            offset += read;
+        }
+        return buffer;
+    }
+}
+
+// שרת TCP מרובה לקוחות עם ECDH והגנה משידור חוזר
+public class TacticalServer
+{
+    private readonly string _ip;
+    private readonly int _port;
+    private volatile bool _running;
+
+    public TacticalServer(string ip, int port)
+    {
+        _ip = ip;
+        _port = port;
+    }
+
+    public void Start()
+    {
+        _running = true;
+        var acceptThread = new Thread(AcceptLoop)
+        {
+            IsBackground = false,
+            Name = "TacticalAcceptThread"
+        };
+        acceptThread.Start();
+    }
+
+    private void AcceptLoop()
+    {
+        using var listener = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        listener.Bind(new IPEndPoint(IPAddress.Parse(_ip), _port));
+        listener.Listen(32);
+        Console.WriteLine($"[TacticalServer] ECDH multi-client TCP server listening on {_ip}:{_port}");
+
+        while (_running)
+        {
+            Socket client = listener.Accept();
+            Task.Run(() => HandleClient(client));
+        }
+    }
+
+    private void HandleClient(Socket client)
+    {
+        try
+        {
+            using (client)
+            {
+                client.ReceiveTimeout = 30000;
+                client.SendTimeout = 10000;
+
+                ITacticalCipher cipher = PacketFraming.PerformEcdhHandshake(client, true);
+                int lastSeq = 0;
+
+                while (_running)
+                {
+                    var frame = PacketFraming.ReceiveFrame(client, cipher);
+                    if (frame == null) break;
+
+                    if (frame.Value.Seq <= lastSeq)
+                    {
+                        PacketFraming.SendFrame(client, cipher, PacketType.Error, lastSeq, "REPLAY_BLOCKED");
+                        break;
+                    }
+                    lastSeq = frame.Value.Seq;
+
+                    if (frame.Value.Type == PacketType.Ping)
+                    {
+                        PacketFraming.SendFrame(client, cipher, PacketType.Ack, lastSeq, "PONG");
+                    }
+                    else
+                    {
+                        Console.WriteLine($"[{frame.Value.Type} #{lastSeq}] {frame.Value.Message}");
+                        PacketFraming.SendFrame(client, cipher, PacketType.Ack, lastSeq, $"ACK #{lastSeq}");
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[TacticalServer] Client closed safely ({ex.Message})");
+        }
+    }
+}
+
+// לקוח סוקטים עם Heartbeat תקופתי והתחברות מחדש אוטומטית
+public class TacticalClient
+{
+    private readonly string _ip;
+    private readonly int _port;
+    private int _seq;
+
+    public TacticalClient(string ip, int port)
+    {
+        _ip = ip;
+        _port = port;
+    }
+
+    public void RunInteractive()
+    {
+        while (true)
+        {
+            try
+            {
+                using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+                socket.ReceiveTimeout = 15000;
+                socket.SendTimeout = 10000;
+                socket.Connect(new IPEndPoint(IPAddress.Parse(_ip), _port));
+
+                ITacticalCipher cipher = PacketFraming.PerformEcdhHandshake(socket, false);
+                _seq = 0;
+                object sendLock = new();
+
+                PacketFraming.SendFrame(socket, cipher, PacketType.Auth, ++_seq, "HANDSHAKE");
+                var authAck = PacketFraming.ReceiveFrame(socket, cipher);
+                Console.WriteLine($"[Connected ECDH] {authAck?.Message}");
+
+                // תהליכון Heartbeat לשמירה על חיבור חי כל 10 שניות
+                bool active = true;
+                Task.Run(() =>
+                {
+                    while (active)
+                    {
+                        Thread.Sleep(10000);
+                        if (!active) break;
+                        try
+                        {
+                            lock (sendLock)
+                            {
+                                PacketFraming.SendFrame(socket, cipher, PacketType.Ping, ++_seq, "PING");
+                                PacketFraming.ReceiveFrame(socket, cipher);
+                            }
+                        }
+                        catch { active = false; }
+                    }
+                });
+
+                while (active)
+                {
+                    Console.Write("Message (or exit) > ");
+                    string? line = Console.ReadLine();
+                    if (string.IsNullOrWhiteSpace(line) || line.Equals("exit", StringComparison.OrdinalIgnoreCase))
+                    {
+                        active = false;
+                        return;
+                    }
+
+                    lock (sendLock)
+                    {
+                        PacketFraming.SendFrame(socket, cipher, PacketType.Chat, ++_seq, line);
+                        var ack = PacketFraming.ReceiveFrame(socket, cipher);
+                        Console.WriteLine($"[Server] {ack?.Message}");
+                    }
+                }
+            }
+            catch
+            {
+                Console.WriteLine("[TacticalClient] Connection lost. Reconnecting in 3s...");
+                Thread.Sleep(3000);
+            }
+        }
+    }
+}
+
 class Program
 {
-    // כתובת השרת המקומית להאזנה ולהתחברות
-    private const string ServerIp = "127.0.0.1";
-    // מספר הפורט של תקשורת הסוקט
-    private const int ServerPort = 5050;
-    // גודל חבילה מקסימלי בבתים למניעת קריסה או הצפת זיכרון
-    private const int MaxPacketBytes = 4096;
-
-    // פונקציה שמחזירה מפתח הצפנה ממשתנה סביבה בלבד ללא מפתח קבוע בקוד
-    private static byte[]? GetSharedKey()
-    {
-        // קריאת סיסמת הערוץ ממשתנה הסביבה של המערכת
-        string? secret = Environment.GetEnvironmentVariable("SHADOWNET_SOCKET_KEY");
-        // בדיקה שמשתנה הסביבה קיים ואינו קצר מדי
-        if (string.IsNullOrWhiteSpace(secret) || secret.Length < 8)
-        {
-            // הדפסת הסבר ברור ללא הפלת התוכנית
-            Console.WriteLine("Set SHADOWNET_SOCKET_KEY environment variable (min 8 chars) before running.");
-            // החזרת ריק לעצירה מסודרת
-            return null;
-        }
-
-        // הפקת מפתח קבוע באורך 256 ביט בעזרת גיבוב
-        return SHA256.HashData(Encoding.UTF8.GetBytes(secret));
-    }
-
-    // פונקציה שמצפינה הודעת טקסט בעזרת אלגוריתם AES-GCM
-    private static byte[] EncryptMessage(string plainText, byte[] key)
-    {
-        // המרת הטקסט הגלוי למערך בתים
-        byte[] plainBytes = Encoding.UTF8.GetBytes(plainText);
-        // יצירת ערך חד פעמי אקראי באורך 12 בתים לכל הודעה
-        byte[] nonce = RandomNumberGenerator.GetBytes(12);
-        // מערך לשמירת תג האימות שמונע שינוי של ההודעה בדרך
-        byte[] tag = new byte[16];
-        // מערך לשמירת התוכן המוצפן
-        byte[] cipherBytes = new byte[plainBytes.Length];
-
-        // יצירת מופע הצפנה מאובטח עם גודל תג של 16 בתים
-        using var aes = new AesGcm(key, 16);
-        // ביצוע ההצפנה וחישוב תג האימות
-        aes.Encrypt(nonce, plainBytes, cipherBytes, tag);
-
-        // איחוד הערך החד פעמי התג והתוכן המוצפן לחבילה אחת
-        byte[] packet = new byte[nonce.Length + tag.Length + cipherBytes.Length];
-        // העתקת הערך החד פעמי לתחילת החבילה
-        Buffer.BlockCopy(nonce, 0, packet, 0, nonce.Length);
-        // העתקת תג האימות מיד אחריו
-        Buffer.BlockCopy(tag, 0, packet, nonce.Length, tag.Length);
-        // העתקת התוכן המוצפן לסוף החבילה
-        Buffer.BlockCopy(cipherBytes, 0, packet, nonce.Length + tag.Length, cipherBytes.Length);
-        // החזרת החבילה המוכנה לשליחה
-        return packet;
-    }
-
-    // פונקציה שמפענחת חבילה מוצפנת ומוודאת שלא זויפה בדרך
-    private static string DecryptMessage(byte[] packet, byte[] key)
-    {
-        // בדיקה שהחבילה מכילה לפחות את הכותרות הבסיסיות ואינה חורגת מהמותר
-        if (packet.Length < 28 || packet.Length > MaxPacketBytes)
-        {
-            // זריקת שגיאה על חבילה פגומה
-            throw new CryptographicException("Invalid packet size.");
-        }
-
-        // חילוץ הערך החד פעמי מההתחלה
-        byte[] nonce = packet[..12];
-        // חילוץ תג האימות
-        byte[] tag = packet[12..28];
-        // חילוץ התוכן המוצפן
-        byte[] cipherBytes = packet[28..];
-        // מערך לקבלת הטקסט המפוענח
-        byte[] plainBytes = new byte[cipherBytes.Length];
-
-        // יצירת מופע פענוח עם גודל תג של 16 בתים
-        using var aes = new AesGcm(key, 16);
-        // פענוח ובדיקה אוטומטית שתג האימות תקין
-        aes.Decrypt(nonce, cipherBytes, tag, plainBytes);
-        // המרת הבתים המפוענחים בחזרה לטקסט קריא
-        return Encoding.UTF8.GetString(plainBytes);
-    }
-
-    // פונקציית עזר לשליחת חבילה עם קידומת אורך של ארבעה בתים
-    private static void SendPacket(Socket socket, byte[] packet)
-    {
-        // המרת אורך החבילה למערך של ארבעה בתים
-        byte[] lengthPrefix = BitConverter.GetBytes(packet.Length);
-        // שליחת האורך תחילה כדי שהצד השני ידע כמה לקרוא
-        socket.Send(lengthPrefix);
-        // שליחת גוף ההודעה המוצפן
-        socket.Send(packet);
-    }
-
-    // פונקציית עזר שקוראת מספר בתים מדויק מהסוקט כדי למנוע חיתוך הודעות
-    private static byte[]? ReceiveExact(Socket socket, int count)
-    {
-        // מערך בגודל המדויק המבוקש
-        byte[] data = new byte[count];
-        // מונה בתים שכבר נקראו
-        int totalRead = 0;
-
-        // לולאה עד שקוראים את כל הבתים שהובטחו
-        while (totalRead < count)
-        {
-            // קריאת החלק הבא מהסוקט
-            int read = socket.Receive(data, totalRead, count - totalRead, SocketFlags.None);
-            // אם הוחזר אפס החיבור נסגר
-            if (read == 0)
-            {
-                // החזרת ריק כי הצד השני התנתק
-                return null;
-            }
-            // הוספת כמות הבתים למונה
-            totalRead += read;
-        }
-
-        // החזרת המערך המלא
-        return data;
-    }
-
-    // פונקציית עזר לקריאת חבילה שלמה עם בדיקת גודל מקסימלי
-    private static byte[]? ReceivePacket(Socket socket)
-    {
-        // קריאת ארבעת בתי האורך מתחילת ההודעה
-        byte[]? lengthBytes = ReceiveExact(socket, 4);
-        // בדיקה אם החיבור נסגר
-        if (lengthBytes == null)
-        {
-            // החזרת ריק
-            return null;
-        }
-
-        // המרת ארבעת הבתים למספר שלם המייצג את אורך ההודעה
-        int packetLength = BitConverter.ToInt32(lengthBytes, 0);
-        // בדיקה שהאורך חוקי ואינו חורג מהגבול המותר למניעת קריסת זיכרון
-        if (packetLength < 28 || packetLength > MaxPacketBytes)
-        {
-            // זריקת שגיאה על חבילה לא חוקית
-            throw new InvalidOperationException("Packet length out of allowed range.");
-        }
-
-        // קריאת גוף החבילה המלא במדויק
-        return ReceiveExact(socket, packetLength);
-    }
-
-    // נקודת הכניסה הראשית של התוכנית
     static void Main(string[] args)
     {
-        // קריאת בחירת המשתמש מהמקלדת 1 לשרת או 2 ללקוח
-        string choice = Console.ReadLine()?.Trim() ?? "1";
-
-        // בדיקה איזה מצב נבחר
-        if (choice == "1")
+        if (args.Length > 0 && args[0].Equals("client", StringComparison.OrdinalIgnoreCase))
         {
-            // הפעלת מצב שרת
-            RunServer();
+            new TacticalClient("127.0.0.1", 5050).RunInteractive();
         }
-        else if (choice == "2")
+        else
         {
-            // הפעלת מצב לקוח
-            RunClient();
-        }
-    }
-
-    // פונקציית השרת שמאזינה ומפענחת הודעות נכנסות
-    public static void RunServer()
-    {
-        // טעינת מפתח ההצפנה ממשתנה הסביבה
-        byte[]? key = GetSharedKey();
-        // עצירה מסודרת אם המפתח חסר
-        if (key == null)
-        {
-            // יציאה בטוחה
-            return;
-        }
-
-        // יצירת סוקט האזנה בתקשורת TCP
-        Socket listenerSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-
-        try
-        {
-            // המרת כתובת השרת
-            IPAddress ip = IPAddress.Parse(ServerIp);
-            // יצירת נקודת קצה מקומית
-            IPEndPoint endPoint = new IPEndPoint(ip, ServerPort);
-            // קישור הסוקט לכתובת ולפורט
-            listenerSocket.Bind(endPoint);
-            // מעבר למצב האזנה לחיבורים
-            listenerSocket.Listen(10);
-
-            // המתנה וקבלת לקוח מתחבר
-            Socket clientSocket = listenerSocket.Accept();
-
-            // לולאת קבלת הודעות שלמות מהלקוח
-            while (true)
-            {
-                // קריאת חבילה שלמה מהלקוח
-                byte[]? packet = ReceivePacket(clientSocket);
-                // יציאה אם הלקוח סגר את החיבור
-                if (packet == null)
-                {
-                    // הפסקת הלולאה
-                    break;
-                }
-
-                // פענוח ההודעה ואימות שלמותה
-                string receivedText = DecryptMessage(packet, key);
-                // הדפסת ההודעה המפוענחת למסך
-                Console.WriteLine(receivedText);
-
-                // בדיקה אם הלקוח ביקש לסיים
-                if (receivedText.Trim().ToLower() == "exit")
-                {
-                    // יציאה מהלולאה
-                    break;
-                }
-
-                // הכנת תשובת אישור מוצפנת
-                byte[] encryptedReply = EncryptMessage("OK " + receivedText, key);
-                // שליחת התשובה המוצפנת עם קידומת אורך
-                SendPacket(clientSocket, encryptedReply);
-            }
-
-            // סגירה מסודרת של חיבור הלקוח
-            clientSocket.Shutdown(SocketShutdown.Both);
-            // שחרור משאבי הסוקט
-            clientSocket.Close();
-        }
-        catch (Exception ex)
-        {
-            // הדפסת שגיאה נקייה בלי להפיל את התוכנית
-            Console.WriteLine($"Socket error {ex.Message}");
-        }
-        finally
-        {
-            // סגירת סוקט ההאזנה של השרת
-            listenerSocket.Close();
-        }
-    }
-
-    // פונקציית הלקוח שמתחברת ושולחת הודעות מוצפנות
-    public static void RunClient()
-    {
-        // טעינת מפתח ההצפנה ממשתנה הסביבה
-        byte[]? key = GetSharedKey();
-        // עצירה מסודרת אם המפתח חסר
-        if (key == null)
-        {
-            // יציאה בטוחה
-            return;
-        }
-
-        // יצירת סוקט לקוח בתקשורת TCP
-        Socket clientSocket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-
-        try
-        {
-            // המרת כתובת השרת
-            IPAddress ip = IPAddress.Parse(ServerIp);
-            // יצירת נקודת קצה של השרת
-            IPEndPoint serverEndPoint = new IPEndPoint(ip, ServerPort);
-            // התחברות לשרת
-            clientSocket.Connect(serverEndPoint);
-
-            // לולאת שליחת הודעות
-            while (true)
-            {
-                // קריאת הודעה מהמקלדת
-                string message = Console.ReadLine() ?? "";
-                // דילוג על שורות ריקות
-                if (string.IsNullOrWhiteSpace(message))
-                {
-                    // המשך להמתנה לקלט
-                    continue;
-                }
-
-                // הגבלת אורך הודעה לפני הצפנה למניעת חריגה מגודל החבילה
-                if (Encoding.UTF8.GetByteCount(message) > MaxPacketBytes - 28)
-                {
-                    // הדפסת אזהרה על הודעה ארוכה מדי
-                    Console.WriteLine("Message too long.");
-                    // דילוג על השליחה
-                    continue;
-                }
-
-                // הצפנת ההודעה ושליחתה לשרת עם קידומת אורך
-                byte[] encryptedMsg = EncryptMessage(message, key);
-                // שליחת החבילה המוצפנת
-                SendPacket(clientSocket, encryptedMsg);
-
-                // יציאה אם המשתמש הקליד פקודת סיום
-                if (message.Trim().ToLower() == "exit")
-                {
-                    // הפסקת הלולאה
-                    break;
-                }
-
-                // קבלת תשובה מוצפנת שלמה מהשרת
-                byte[]? replyPacket = ReceivePacket(clientSocket);
-                // בדיקה שהתקבלה תשובה
-                if (replyPacket != null)
-                {
-                    // פענוח התשובה מהשרת
-                    string serverReply = DecryptMessage(replyPacket, key);
-                    // הדפסת התשובה המפוענחת
-                    Console.WriteLine(serverReply);
-                }
-            }
-
-            // סגירה מסודרת של הסוקט
-            clientSocket.Shutdown(SocketShutdown.Both);
-            // שחרור הסוקט
-            clientSocket.Close();
-        }
-        catch (Exception ex)
-        {
-            // הדפסת שגיאה נקייה במקרה של ניתוק או בעיית הצפנה
-            Console.WriteLine($"Client error {ex.Message}");
+            new TacticalServer("127.0.0.1", 5050).Start();
         }
     }
 }

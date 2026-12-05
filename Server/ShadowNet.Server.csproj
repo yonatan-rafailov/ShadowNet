@@ -22,9 +22,4 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
   </ItemGroup>
 
-  <!-- חתימה דיגיטלית אוטומטית בעת בנייה למניעת חסימת Smart App Control של Windows -->
-  <Target Name="AutoSignOutput" AfterTargets="AfterBuild">
-    <Exec Command="powershell -NoProfile -Command &quot;$c = Get-ChildItem -Path Cert:\CurrentUser\My | Where-Object { $_.Subject -like '*ShadowNetLocalDev*' } | Select-Object -First 1; if ($c) { Set-AuthenticodeSignature -FilePath '$(TargetPath)' -Certificate $c -ErrorAction SilentlyContinue; $exe = [System.IO.Path]::ChangeExtension('$(TargetPath)', '.exe'); if (Test-Path $exe) { Set-AuthenticodeSignature -FilePath $exe -Certificate $c -ErrorAction SilentlyContinue } }&quot;" ContinueOnError="true" />
-  </Target>
-
 </Project>
